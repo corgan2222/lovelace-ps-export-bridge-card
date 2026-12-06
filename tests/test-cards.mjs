@@ -1,9 +1,9 @@
-// Checks the time formatting of ps5-cards.js without a browser: node tests/test-cards.mjs
+// Checks the time formatting of ps-export-bridge-card.js without a browser: node tests/test-cards.mjs
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import assert from "node:assert/strict";
 
-const src = readFileSync(new URL("../ps5-cards.js", import.meta.url), "utf8");
+const src = readFileSync(new URL("../ps-export-bridge-card.js", import.meta.url), "utf8");
 const ctx = { window: {}, console: { info() {} }, HTMLElement: class {}, Event: class {},
   customElements: { get() {}, define() {} } };
 vm.runInNewContext(src, ctx);
@@ -107,10 +107,10 @@ assert.equal(except._onPlatform(game("PS4")), true);
 assert.equal(except4._onPlatform(game("PS5,PS4")), false);
 assert.equal(except4._onPlatform(game("PS5,PSPC")), true);
 // The prefix of a device is looked up once per registry object, not on every state update.
-const ents = { "binary_sensor.ha_ps5_game_running": { device_id: "d1" } };
-assert.equal(ctx.devicePrefix({ entities: ents }, { device: "d1" }), "ha_ps5");
-delete ents["binary_sensor.ha_ps5_game_running"];
-assert.equal(ctx.devicePrefix({ entities: ents }, { device: "d1" }), "ha_ps5", "same registry object: the first answer stands");
+const ents = { "binary_sensor.ps_export_bridge_game_running": { device_id: "d1" } };
+assert.equal(ctx.devicePrefix({ entities: ents }, { device: "d1" }), "ps_export_bridge");
+delete ents["binary_sensor.ps_export_bridge_game_running"];
+assert.equal(ctx.devicePrefix({ entities: ents }, { device: "d1" }), "ps_export_bridge", "same registry object: the first answer stands");
 assert.equal(ctx.devicePrefix({ entities: { ...ents } }, { device: "d1", prefix: "x" }), "x", "a new registry object is searched again");
 assert.equal(ctx.devicePrefix({}, {}), "ps5");
 // A list option that is no list is refused when the config is set; the picker offers the first console it finds.
@@ -119,11 +119,11 @@ for (const k of ["sections", "columns", "games", "platforms", "parts", "blocks"]
   assert.throws(() => new (vm.runInNewContext("Ps5DashboardCard", ctx))().setConfig({ [k]: {} }), /must be a list/, k);
 }
 assert.doesNotThrow(() => card({ platforms: [], parts: null }));
-const states = { "binary_sensor.ha_ps5_game_running": {}, "sensor.x": {} };
-assert.equal(ctx.stubPrefix({ states }), "ha_ps5");
+const states = { "binary_sensor.ps_export_bridge_game_running": {}, "sensor.x": {} };
+assert.equal(ctx.stubPrefix({ states }), "ps_export_bridge");
 assert.equal(ctx.stubPrefix({ states: {} }), "ps5");
 assert.equal(ctx.stubPrefix(undefined), "ps5");
-assert.deepEqual(JSON.parse(JSON.stringify(vm.runInNewContext("Ps5CompactCard", ctx).getStubConfig({ states }))), { prefix: "ha_ps5" });
+assert.deepEqual(JSON.parse(JSON.stringify(vm.runInNewContext("Ps5CompactCard", ctx).getStubConfig({ states }))), { prefix: "ps_export_bridge" });
 // More-info opens only for an entity that exists: with none, the click does nothing (this stub has no dispatchEvent).
 const shown = card({}); shown._hass = { states: {} };
 assert.doesNotThrow(() => shown._moreInfo("sensor.ps5_game"));
@@ -145,5 +145,5 @@ const keys = (o, at = "") => Object.entries(o).flatMap(([k, v]) => (v && typeof 
 assert.deepEqual(keys(de), keys(en), "TEXT.en and TEXT.de differ in their keys");
 // The version in the code is the one the README tells to put in the resource URL.
 const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
-assert.equal(vm.runInNewContext("PS5_VERSION", ctx), readme.match(/ps5-cards\.js\?v=([\d.]+)/)[1], "PS5_VERSION and the ?v= in README.md differ");
-console.log("ps5-cards: all checks passed");
+assert.equal(vm.runInNewContext("PS5_VERSION", ctx), readme.match(/ps-export-bridge-card\.js\?v=([\d.]+)/)[1], "PS5_VERSION and the ?v= in README.md differ");
+console.log("ps-export-bridge-card: all checks passed");
