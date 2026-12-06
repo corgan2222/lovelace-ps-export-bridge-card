@@ -328,7 +328,7 @@ ha-card{cursor:pointer}`;
         `<span class="g" style="background:${col};box-shadow:0 0 14px ${col}">${esc(tr.last_grade || "")}</span></div>`;
     }
     const fps = num((this._st("sensor." + this._e("fps")) || {}).state);
-    if (running && fps != null && this._config.show_fps !== false && (part("fps") || part("curve"))) {
+    if (running && fps != null && (part("fps") || part("curve"))) {
       h += (part("fps") ? `<div class="fps"><div class="big num">${Math.round(fps)}</div><span>${t.fps}</span></div>` : "") +
         (part("curve") ? `<svg class="spark" viewBox="0 0 300 46" preserveAspectRatio="none"></svg>` : "");
     }
@@ -530,10 +530,10 @@ function fmtDate(iso) {
 }
 
 Object.assign(TEXT.en, {
-  live: "Live", temps: "Temperatures", storage: "Storage", playtime: "Play time", games: "Games", offline: "PS5 is off", since: "since", valuesfrom: "values from", platform: "Platform", fall: "All", fmissing: "Only trophies still to earn", allearned: "Every trophy of this game is earned.", fstate: { all: "All", done: "100%", open: "Started", none: "Not started", played: "Played" }, ofplayers: "of players", nolist: "The trophy list comes with \"Use the account\" on ps5-ha’s web page.", free: "free", absent: "not connected", ext: "Extended",
-  game: "Game", playedH: "Played", sessions: "Sessions", per: "Per session", lastp: "Last played", progress: "Progress",
-  earned: "Earned", lasttr: "Last trophy", changed: "Changed", up: "up", firmware: "firmware", page: "Console page",
-  level: "Level", total: "in total", ngames: "games", offline: "offline", last3h: "last 3 hours", rails: "Power rails", cores: "logical cores", of: "of",
+  live: "Live", temps: "Temperatures", storage: "Storage", games: "Games", offline: "PS5 is off", since: "since", valuesfrom: "values from", platform: "Platform", fall: "All", fmissing: "Only trophies still to earn", allearned: "Every trophy of this game is earned.", fstate: { all: "All", done: "100%", open: "Started", none: "Not started", played: "Played" }, ofplayers: "of players", nolist: "The trophy list comes with \"Use the account\" on ps5-ha’s web page.", free: "free", absent: "not connected", ext: "Extended",
+  game: "Game", playedH: "Played", sessions: "Sessions", lastp: "Last played",
+  lasttr: "Last trophy", up: "up", firmware: "firmware", page: "Console page",
+  level: "Level", intotal: "in total", ngames: "games", offshort: "offline", last3h: "last 3 hours", rails: "Power rails", cores: "logical cores", of: "of",
   tile: { temperature: "Temperature", power: "Power", cpu_load: "CPU load", fan: "Fan", gpu_clock: "GPU clock", gpu_power: "GPU power" },
   temp: { temp_cpu: "CPU", temp_soc_max: "SoC hottest", temp_soc_avg: "SoC average" },
   disk: { free_space: "Internal", free_ext: "Extended storage", free_usb: "USB" },
@@ -546,15 +546,15 @@ Object.assign(TEXT.en, {
     parts_mode: "Parts", parts: "Parts of the card (none ticked: all)", blocks_mode: "Blocks", blocks: "Blocks below the row (none ticked: both)",
     trophy_sort: "Sort trophies by", idle: "While no game runs", fps_minutes: "Frame rate curve", count: "Number", sort: "Sort by", title: "Title" },
   help: { account: "ps5-ha sends the account itself once \"Use the account\" is on at its web page.", psn_device: "Only for \"PlayStation Network integration\" above.", games: "The game entities, image.…_game_…" },
-  opt: { games: "Games (play time and trophies)", mqtt: "ps5-ha (MQTT)", integration: "PlayStation Network integration", none: "Do not show", now: "Now playing", live: "Live", temps: "Temperatures", cpu: "CPU and power rails (extended values)", storage: "Storage", playtime: "Play time", trophies: "Trophies",
+  opt: { games: "Games (play time and trophies)", mqtt: "ps5-ha (MQTT)", integration: "PlayStation Network integration", none: "Do not show", now: "Now playing", live: "Live", temps: "Temperatures", cpu: "CPU and power rails (extended values)", storage: "Storage",
     history: "Trophy history", progress: "Progress", recent: "Most recent", name: "Name", played: "Play time",
     last: "Show the last game", hide: "Hide the box", 10: "10 minutes", 30: "30 minutes", 60: "1 hour", 180: "3 hours" },
 });
 Object.assign(TEXT.de, {
-  live: "Live", temps: "Temperaturen", storage: "Speicher", playtime: "Spielzeit", games: "Spiele", offline: "PS5 ist aus", since: "seit", valuesfrom: "Werte von", platform: "Plattform", fall: "Alle", fmissing: "Nur fehlende Trophäen", allearned: "Alle Trophäen dieses Spiels sind geholt.", fstate: { all: "Alle", done: "100 %", open: "Angefangen", none: "Nicht begonnen", played: "Gespielt" }, ofplayers: "der Spieler", nolist: "Die Trophäen-Liste kommt mit \"Use the account\" auf der Webseite von ps5-ha.", free: "frei", absent: "nicht angesteckt", ext: "Erweitert",
-  game: "Spiel", playedH: "Gespielt", sessions: "Sitzungen", per: "Je Sitzung", lastp: "Zuletzt gespielt", progress: "Fortschritt",
-  earned: "Erhalten", lasttr: "Letzte Trophäe", changed: "Geändert", up: "läuft seit", firmware: "Firmware", page: "Seite der Konsole",
-  level: "Level", total: "insgesamt", ngames: "Spiele", offline: "aus", last3h: "letzte 3 Stunden", rails: "Stromschienen", cores: "logische Kerne", of: "von",
+  live: "Live", temps: "Temperaturen", storage: "Speicher", games: "Spiele", offline: "PS5 ist aus", since: "seit", valuesfrom: "Werte von", platform: "Plattform", fall: "Alle", fmissing: "Nur fehlende Trophäen", allearned: "Alle Trophäen dieses Spiels sind geholt.", fstate: { all: "Alle", done: "100 %", open: "Angefangen", none: "Nicht begonnen", played: "Gespielt" }, ofplayers: "der Spieler", nolist: "Die Trophäen-Liste kommt mit \"Use the account\" auf der Webseite von ps5-ha.", free: "frei", absent: "nicht angesteckt", ext: "Erweitert",
+  game: "Spiel", playedH: "Gespielt", sessions: "Sitzungen", lastp: "Zuletzt gespielt",
+  lasttr: "Letzte Trophäe", up: "läuft seit", firmware: "Firmware", page: "Seite der Konsole",
+  level: "Level", intotal: "insgesamt", ngames: "Spiele", offshort: "aus", last3h: "letzte 3 Stunden", rails: "Stromschienen", cores: "logische Kerne", of: "von",
   tile: { temperature: "Temperatur", power: "Leistung", cpu_load: "CPU-Last", fan: "Lüfter", gpu_clock: "GPU-Takt", gpu_power: "GPU-Leistung" },
   temp: { temp_cpu: "CPU", temp_soc_max: "SoC heißester", temp_soc_avg: "SoC Mittel" },
   disk: { free_space: "Intern", free_ext: "Erweiterter Speicher", free_usb: "USB" },
@@ -567,7 +567,7 @@ Object.assign(TEXT.de, {
     parts_mode: "Teile", parts: "Teile der Karte (keiner angehakt: alle)", blocks_mode: "Blöcke", blocks: "Blöcke unter der Zeile (keiner angehakt: beide)",
     trophy_sort: "Trophäen sortieren nach", idle: "Ohne laufendes Spiel", fps_minutes: "FPS-Kurve", count: "Anzahl", sort: "Sortieren nach", title: "Titel" },
   help: { account: "ps5-ha sendet das Konto selbst, sobald auf seiner Webseite \"Use the account\" an ist.", psn_device: "Nur für \"PlayStation-Network-Integration\" oben.", games: "Die Spiel-Entitäten, image.…_game_…" },
-  opt: { games: "Spiele (Spielzeit und Trophäen)", mqtt: "ps5-ha (MQTT)", integration: "PlayStation-Network-Integration", none: "Nicht anzeigen", now: "Läuft gerade", live: "Live", temps: "Temperaturen", cpu: "CPU und Stromschienen (erweiterte Werte)", storage: "Speicher", playtime: "Spielzeit", trophies: "Trophäen",
+  opt: { games: "Spiele (Spielzeit und Trophäen)", mqtt: "ps5-ha (MQTT)", integration: "PlayStation-Network-Integration", none: "Nicht anzeigen", now: "Läuft gerade", live: "Live", temps: "Temperaturen", cpu: "CPU und Stromschienen (erweiterte Werte)", storage: "Speicher",
     history: "Trophäen-Verlauf", progress: "Fortschritt", recent: "Zuletzt", name: "Name", played: "Spielzeit",
     last: "Letztes Spiel zeigen", hide: "Kasten ausblenden", 10: "10 Minuten", 30: "30 Minuten", 60: "1 Stunde", 180: "3 Stunden" },
 });
@@ -605,7 +605,6 @@ const SECTIONS = ["now", "live", "temps", "cpu", "storage", "games", "history"];
 const GAME_COLUMNS = ["platform", "trophies", "grades", "last", "played", "sessions", "lastp"];
 const svg = (p, s) => `<svg viewBox="0 0 24 24" width="${s || 16}" height="${s || 16}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const I = {
-  ps5: '<path d="M7 3c-1.5 3-2 9-1.5 14.5L6 21h3l.5-4M17 3c1.500 3 2 9 1.500 14.500L18 21h-3l-.5-4"/><path d="M9.500 6h5v11h-5z"/>',
   live: '<path d="M3 12h4l2-6 4 12 2-6h6"/>',
   temperature: '<path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z"/>',
   power: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
@@ -952,7 +951,7 @@ class Ps5DashboardCard extends Ps5Card {
     const sub = [dev.model, dev.sw_version && t.firmware + " " + dev.sw_version, up != null && t.up + " " + dur(up / 60)].filter(Boolean).join(" · ");
     let hd = `<div class="logo">${MARK}</div><div class="brand"><b>${esc(dev.name_by_user || dev.name || "PS5")}</b><span>${esc(sub)}</span></div><span class="sp"></span>`;
     if (ok(ip)) hd += `<span class="chip">IP <b>${esc(ip.state)}</b></span>`;
-    if (off) hd += `<span class="chip offc">${t.offline}${offMode === "keep" && since ? " · " + t.valuesfrom + " " + esc(since) : ""}</span>`;
+    if (off) hd += `<span class="chip offc">${t.offshort}${offMode === "keep" && since ? " · " + t.valuesfrom + " " + esc(since) : ""}</span>`;
     if (dev.configuration_url) hd += `<a class="chip" href="${esc(dev.configuration_url)}" target="_blank" rel="noopener">${t.page} ↗</a>`;
     const p = this._psnIds(), ps = (k) => this._st(p[k]) || { state: "", attributes: {} };
     const mode = c.account || (c.psn_device ? "integration" : "mqtt"), own = this._st("sensor." + this._e("psn_account"));
@@ -1027,7 +1026,7 @@ class Ps5DashboardCard extends Ps5Card {
       const th = (key, label, right) => `<th data-s="${key}"${right ? ' class="r"' : ""}>${label}${gs.key === key ? (gs.dir > 0 ? " ▲" : " ▼") : ""}</th>`;
       const chip = (kind, value, label, n) => `<button type="button" class="fc${gf[kind] === value ? " on" : ""}" data-f="${kind}:${esc(value)}">${label}${n == null ? "" : " " + n}</button>`;
       const open = this._open || (this._open = {});
-      this._set("#games h2 small", `${rows.length} ${t.ngames} · ${span(sum * 60, L)} ${t.total}`);
+      this._set("#games h2 small", `${rows.length} ${t.ngames} · ${span(sum * 60, L)} ${t.intotal}`);
       this._set("#games .bd", `<div class="fr">${chip("plat", "all", t.fall, all.length)}${Object.keys(plats).sort().reverse().map((p) => chip("plat", p, esc(p), plats[p])).join("")}` +
         `<span class="fs"></span>${["all", "done", "open", "none", "played"].map((k) => chip("state", k, t.fstate[k], k === "all" ? null : all.filter((r) => onPlat(r) && STATES[k](r)).length)).join("")}` +
         /* Last in the row: the opened lists show only the trophies that are still to earn. */
