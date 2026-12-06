@@ -92,6 +92,13 @@ assert.equal(except._onPlatform(game("PS5,PSPC")), false);
 assert.equal(except._onPlatform(game("PS4")), true);
 assert.equal(except4._onPlatform(game("PS5,PS4")), false);
 assert.equal(except4._onPlatform(game("PS5,PSPC")), true);
+// The prefix of a device is looked up once per registry object, not on every state update.
+const ents = { "binary_sensor.ha_ps5_game_running": { device_id: "d1" } };
+assert.equal(ctx.devicePrefix({ entities: ents }, { device: "d1" }), "ha_ps5");
+delete ents["binary_sensor.ha_ps5_game_running"];
+assert.equal(ctx.devicePrefix({ entities: ents }, { device: "d1" }), "ha_ps5", "same registry object: the first answer stands");
+assert.equal(ctx.devicePrefix({ entities: { ...ents } }, { device: "d1", prefix: "x" }), "x", "a new registry object is searched again");
+assert.equal(ctx.devicePrefix({}, {}), "ps5");
 // A play time that is no number reads as a dash, not "NaNm".
 assert.equal(dur("abc" * 60), "–");
 assert.equal(dur("abc"), "–");

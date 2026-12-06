@@ -466,10 +466,21 @@ function listed(cfg, list, value, empty) {
   if (!l.length) return empty === undefined ? true : empty;
   return cfg[list + "_mode"] === "except" ? !l.includes(value) : l.includes(value);
 }
+/* The answer per device, kept for as long as Home Assistant hands out the same registry object (it makes a new one
+   when the registry changes), so a state update does not walk every entity again. */
+const PREFIXES = new WeakMap();
 function devicePrefix(hass, cfg) {
   const ents = hass.entities || {};
-  const hit = cfg.device && Object.keys(ents).find((id) => ents[id].device_id === cfg.device &&
-    id.startsWith("binary_sensor.") && id.endsWith("_game_running"));
+  let hit;
+  if (cfg.device) {
+    let byDevice = PREFIXES.get(ents);
+    if (!byDevice) PREFIXES.set(ents, (byDevice = new Map()));
+    if (!byDevice.has(cfg.device)) {
+      byDevice.set(cfg.device, Object.keys(ents).find((id) => ents[id].device_id === cfg.device &&
+        id.startsWith("binary_sensor.") && id.endsWith("_game_running")));
+    }
+    hit = byDevice.get(cfg.device);
+  }
   return hit ? hit.slice(14, -13) : cfg.prefix || "ps5";
 }
 /* At most 120 points of a curve, evenly picked. */
@@ -499,11 +510,19 @@ let LOCALE = null;
 function setLocale(hass) {
   LOCALE = hass && hass.locale ? Object.assign({ server_tz: hass.config && hass.config.time_zone }, hass.locale) : null;
 }
+/* One formatter per language and time zone: building one is the slow part of drawing a table of dates. */
+const FORMATTERS = new Map();
+function dateFormatter(locale, timeZone) {
+  const key = locale + "|" + timeZone;
+  if (!FORMATTERS.has(key)) FORMATTERS.set(key, new Intl.DateTimeFormat(locale, { year: "numeric", month: "numeric", day: "numeric", timeZone }));
+  return FORMATTERS.get(key);
+}
 function fmtDate(iso) {
   if (!iso) return "";
-  const lc = LOCALE || {}, how = lc.date_format || "language", opt = { year: "numeric", month: "numeric", day: "numeric" };
-  if (lc.time_zone === "server" && lc.server_tz) opt.timeZone = lc.server_tz;
-  const fmt = new Intl.DateTimeFormat(how === "system" ? undefined : lc.language || "en", opt), d = new Date(iso);
+  const d = new Date(iso);
+  if (isNaN(d)) return "";
+  const lc = LOCALE || {}, how = lc.date_format || "language";
+  const fmt = dateFormatter(how === "system" ? undefined : lc.language || "en", lc.time_zone === "server" && lc.server_tz ? lc.server_tz : undefined);
   const order = { DMY: ["day", "month", "year"], MDY: ["month", "day", "year"], YMD: ["year", "month", "day"] }[how];
   if (!order) return fmt.format(d);
   const parts = fmt.formatToParts(d), sep = (parts.find((p) => p.type === "literal") || { value: "/" }).value;
