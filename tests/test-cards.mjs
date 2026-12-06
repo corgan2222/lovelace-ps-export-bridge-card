@@ -132,4 +132,18 @@ assert.doesNotThrow(() => shown._moreInfo(""));
 assert.equal(dur("abc" * 60), "–");
 assert.equal(dur("abc"), "–");
 assert.equal(ctx.span("abc", "en"), "–");
+// The cards' one rule for lists, listed(): only the ticked ones, or all but them.
+const listed = ctx.listed;
+assert.equal(listed({}, "games", "a"), true, "an empty list lets everything pass");
+assert.equal(listed({}, "sections", "history", false), false, "unless the card says otherwise");
+assert.equal(listed({ games: ["a"] }, "games", "a"), true, "only: a ticked one passes");
+assert.equal(listed({ games: ["a"] }, "games", "b"), false, "only: the rest does not");
+assert.equal(listed({ games: ["a"], games_mode: "except" }, "games", "a"), false, "except: a ticked one is left out");
+assert.equal(listed({ games: ["a"], games_mode: "except" }, "games", "b"), true, "except: the rest passes");
+// English and German have the same keys, nested ones too: a text added to one language is added to the other.
+const keys = (o, at = "") => Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" ? keys(v, at + k + ".") : [at + k])).sort();
+assert.deepEqual(keys(de), keys(en), "TEXT.en and TEXT.de differ in their keys");
+// The version in the code is the one the README tells to put in the resource URL.
+const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+assert.equal(vm.runInNewContext("PS5_VERSION", ctx), readme.match(/ps5-cards\.js\?v=([\d.]+)/)[1], "PS5_VERSION and the ?v= in README.md differ");
 console.log("ps5-cards: all checks passed");

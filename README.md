@@ -123,7 +123,7 @@ or play time.
 **With MQTT only:**
 
 1. In HACS add `https://github.com/corgan2222/ha_ps5_cards` as a custom repository (category Dashboard) and download
-   it. Or copy `ps5-cards.js` to `config/www/` and add `/local/ps5-cards.js?v=0.9.2` under *Settings → Dashboards →
+   it. Or copy `ps5-cards.js` to `config/www/` and add `/local/ps5-cards.js?v=0.9.3` under *Settings → Dashboards →
    Resources* as a JavaScript module; raise the `v` after copying a newer file.
 2. Open a dashboard, **Add card**, search for "PS5".
 
@@ -155,7 +155,7 @@ Every card has a visual editor, so none of this has to be typed. The same option
 | `columns` | `platform`, `trophies`, `grades`, `last`, `played`, `sessions`, `lastp` | The columns of the games table. | play time, trophies, dashboard |
 | `games` | game entities (`image.…_game_…`) | The games in the table. | play time, trophies, dashboard |
 | `platforms` | `PS5`, `PS4`, `PS3` | The platforms shown. | play time, trophies, games, trophy history, dashboard |
-| `trophy_sort` | `progress`, `recent`, `name` | The order the table starts in. | trophies, dashboard |
+| `trophy_sort` | `progress`, `recent`, `name` | The order the table starts in. | play time, trophies, dashboard |
 | `sort` | `recent`, `progress`, `played` | The order of the list. | games |
 | `count` | a number | How many entries: up to 50 games, up to 10 trophies. | games, trophy history |
 | `title` | text | Another heading. | games, trophy history |
@@ -191,8 +191,7 @@ cards only, and the single cards. Paste it into a dashboard's raw configuration 
 ## 🧰 For developers
 
 ```sh
-node tests/test-cards.mjs          # time and date formatting, without a browser
-node tests/test_cards_listed.js    # the only/except rule of the lists
+node tests/test-cards.mjs          # formatting, the only/except rule of the lists, the texts in both languages, the version; no browser
 node tools/card-shots.mjs http://<console-ip>:9161 docs/screenshots   # these screenshots, without Home Assistant
 ```
 
