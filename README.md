@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="./docs/logo.png" width="120" alt="ha_ps5_cards" />
+  <img src="./docs/logo.png" width="120" alt="PS Export Bridge cards" />
 </p>
-<h1 align="center">ha_ps5_cards</h1>
+<h1 align="center">PS Export Bridge cards</h1>
 
 <p align="center"><b>Dashboard cards for a PS5 in Home Assistant.</b><br>
-For the entities of <a href="https://github.com/corgan2222/ps5-ha">ps5-ha</a>, over MQTT or the
-<a href="https://github.com/corgan2222/ha_ps5">ha_ps5</a> integration. One file, no build step, no other card needed.</p>
+For the entities of <a href="https://github.com/corgan2222/ps-export-bridge">PS Export Bridge</a>, over MQTT or the
+<a href="https://github.com/corgan2222/ha-ps-export-bridge">PS Export Bridge integration</a>. One file, no build step, no other card needed.</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Home%20Assistant-dashboard%20cards-18bcf2?logo=homeassistant&logoColor=white" alt="Home Assistant dashboard cards" />
@@ -23,21 +23,21 @@ Thirteen cards, from one row to a whole page. Each takes the running game's art 
 
 ### Compact
 
-`custom:ps5-compact-card`: the running game in one row with four gauges: frame rate, GPU power, CPU load and
+`custom:ps-export-bridge-compact-card`: the running game in one row with four gauges: frame rate, GPU power, CPU load and
 total power.
 
 <p align="center"><img src="./docs/screenshots/compact-hogwarts-legacy.png" width="640" alt="Compact card" /></p>
 
 ### Compact plus
 
-`custom:ps5-compact-plus-card`: the compact row, and below it the temperatures and the drives as slim bars. Either
+`custom:ps-export-bridge-compact-plus-card`: the compact row, and below it the temperatures and the drives as slim bars. Either
 block can be turned off.
 
 <p align="center"><img src="./docs/screenshots/compact-plus-saros.png" width="640" alt="Compact plus card" /></p>
 
 ### Now playing
 
-`custom:ps5-now-playing-card`: the running game with play time, trophy progress, the latest trophy and the frame
+`custom:ps-export-bridge-now-playing-card`: the running game with play time, trophy progress, the latest trophy and the frame
 rate with its curve. Every part can be turned off. While no game runs it shows the last one, or hides.
 
 <table>
@@ -53,16 +53,16 @@ rate with its curve. Every part can be turned off. While no game runs it shows t
 
 ### Header
 
-`custom:ps5-header-card`: the console with model, firmware, uptime and address, and the PlayStation Network account
+`custom:ps-export-bridge-header-card`: the console with model, firmware, uptime and address, and the PlayStation Network account
 with level and trophies.
 
 <p align="center"><img src="./docs/screenshots/card-header.png" width="800" alt="Header card" /></p>
 
 ### Live, temperatures, storage
 
-`custom:ps5-live-card`, `custom:ps5-temperatures-card`, `custom:ps5-storage-card`: one box of the page each, with
-the last three hours as a curve. `custom:ps5-cpu-card` adds the CPU cores and power rails once "Extended values" is
-on in ps5-ha.
+`custom:ps-export-bridge-live-card`, `custom:ps-export-bridge-temperatures-card`, `custom:ps-export-bridge-storage-card`: one box of the page each, with
+the last three hours as a curve. `custom:ps-export-bridge-cpu-card` adds the CPU cores and power rails once "Extended values" is
+on in PS Export Bridge.
 
 <table>
   <tr>
@@ -79,7 +79,7 @@ on in ps5-ha.
 
 ### Games table
 
-`custom:ps5-play-time-card` and `custom:ps5-trophies-card`: every game with platform, trophy progress, trophies by
+`custom:ps-export-bridge-play-time-card` and `custom:ps-export-bridge-trophies-card`: every game with platform, trophy progress, trophies by
 grade, the latest trophy, play time, sessions and when it was last played. Filters for the platform and the
 progress sit on top; a click on a column sorts.
 
@@ -96,20 +96,20 @@ A click on a game opens its trophies, with the date each was earned and how many
 
 ### Games
 
-`custom:ps5-games-card`: a short list of games with play time and trophy progress, sorted by last played, progress
+`custom:ps-export-bridge-games-card`: a short list of games with play time and trophy progress, sorted by last played, progress
 or play time.
 
 <p align="center"><img src="./docs/screenshots/card-games.png" width="480" alt="Games card" /></p>
 
 ### Trophy history
 
-`custom:ps5-trophy-history-card`: the latest trophies with their icons, also while the console is off.
+`custom:ps-export-bridge-trophy-history-card`: the latest trophies with their icons, also while the console is off.
 
 <p align="center"><img src="./docs/screenshots/card-trophy-history.png" width="480" alt="Trophy history card" /></p>
 
 ### Dashboard
 
-`custom:ps5-dashboard-card`: all of it as one page, for a view of type `panel`. Every box can be turned off.
+`custom:ps-export-bridge-dashboard-card`: all of it as one page, for a view of type `panel`. Every box can be turned off.
 
 <details>
 <summary><b>📜 The whole dashboard card</b></summary>
@@ -118,14 +118,14 @@ or play time.
 
 ## 📥 Installing
 
-**With the ha_ps5 integration: nothing to do.** It brings the cards along and loads them on every dashboard.
+**With the PS Export Bridge integration: nothing to do.** It brings the cards along and loads them on every dashboard.
 
 **With MQTT only:**
 
-1. In HACS add `https://github.com/corgan2222/ha_ps5_cards` as a custom repository (category Dashboard) and download
-   it. Or copy `ps5-cards.js` to `config/www/` and add `/local/ps5-cards.js?v=0.9.3` under *Settings → Dashboards →
+1. In HACS add `https://github.com/corgan2222/lovelace-ps-export-bridge-card` as a custom repository (category Dashboard) and download
+   it. Or copy `ps-export-bridge-card.js` to `config/www/` and add `/local/ps-export-bridge-card.js?v=0.10.0` under *Settings → Dashboards →
    Resources* as a JavaScript module; raise the `v` after copying a newer file.
-2. Open a dashboard, **Add card**, search for "PS5".
+2. Open a dashboard, **Add card**, search for "PS Export Bridge".
 
 ## ⚙️ Options
 
@@ -144,8 +144,8 @@ Every card has a visual editor, so none of this has to be typed. The same option
 
 | Option | Values | What it does | Cards |
 |---|---|---|---|
-| `device` | a device | The PS5. Offers the ps5-ha device from MQTT and from ha_ps5. | all |
-| `prefix` | text, default `ps5` | The start of the entity IDs, used when no `device` is set. `ha_ps5` for the integration. | all |
+| `device` | a device | The PS5. Offers the PS Export Bridge device from MQTT and from the integration. | all |
+| `prefix` | text, default `ps5` | The start of the entity IDs, used when no `device` is set. `ps_export_bridge` for the integration. | all |
 | `off` | `keep`, `hide`, `shrink` | While the console is off: show the last values, hide the card, or shrink it to one line. | `keep` and `shrink` for the dashboard and its boxes (live, temperatures, CPU, storage); compact, compact plus and now playing only offer `hide` |
 | `idle` | `last`, `hide` | While no game runs: show the last game, or hide the box. | now playing, dashboard |
 | `fps_minutes` | `10`, `30`, `60`, `180` | How much time the frame rate curve covers. | now playing, dashboard |
@@ -159,14 +159,14 @@ Every card has a visual editor, so none of this has to be typed. The same option
 | `sort` | `recent`, `progress`, `played` | The order of the list. | games |
 | `count` | a number | How many entries: up to 50 games, up to 10 trophies. | games, trophy history |
 | `title` | text | Another heading. | games, trophy history |
-| `account` | `mqtt`, `integration`, `none` | Where the account in the header comes from: ps5-ha, Home Assistant's PlayStation Network integration, or not shown. | header, dashboard |
+| `account` | `mqtt`, `integration`, `none` | Where the account in the header comes from: PS Export Bridge, Home Assistant's PlayStation Network integration, or not shown. | header, dashboard |
 | `psn_device` | a device | The device of the PlayStation Network integration, for `account: integration`. | header, dashboard |
 
 **Every list has a mode.** `parts`, `blocks`, `sections`, `columns`, `games` and `platforms` each come with
 `<list>_mode`: `only` shows the listed entries, `except` shows all but them. An empty list shows everything.
 
 ```yaml
-type: custom:ps5-now-playing-card
+type: custom:ps-export-bridge-now-playing-card
 device: 0123456789abcdef0123456789abcdef
 idle: hide
 parts_mode: except
@@ -174,8 +174,8 @@ parts: [id, curve]
 ```
 
 ```yaml
-type: custom:ps5-trophies-card
-prefix: ha_ps5
+type: custom:ps-export-bridge-trophies-card
+prefix: ps_export_bridge
 platforms_mode: only
 platforms: [PS5]
 columns_mode: except
@@ -195,16 +195,16 @@ node tests/test-cards.mjs          # formatting, the only/except rule of the lis
 node tools/card-shots.mjs http://<console-ip>:9161 docs/screenshots   # these screenshots, without Home Assistant
 ```
 
-The screenshot tool makes the entities from what ps5-ha answers and draws the cards in headless Chrome; the
+The screenshot tool makes the entities from what PS Export Bridge answers and draws the cards in headless Chrome; the
 console's address never shows. A third argument `variety` draws the cards with other games.
 
 ## 🧩 The family
 
 | Project | What it is |
 |---|---|
-| [ps5-ha](https://github.com/corgan2222/ps5-ha) | The payload on the console, with its web page |
-| [ha_ps5](https://github.com/corgan2222/ha_ps5) | The Home Assistant integration; brings these cards along |
-| **ha_ps5_cards** (this one) | The dashboard cards |
+| [ps-export-bridge](https://github.com/corgan2222/ps-export-bridge) | The payload on the console, with its web page |
+| [ha-ps-export-bridge](https://github.com/corgan2222/ha-ps-export-bridge) | The Home Assistant integration; brings these cards along |
+| **lovelace-ps-export-bridge-card** (this one) | The dashboard cards |
 
 ## 📄 Licence
 

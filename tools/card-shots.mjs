@@ -1,5 +1,5 @@
-// Screenshots of the cards without Home Assistant: the entities are made from what ps5-ha answers on its web API,
-// as the ha_ps5 integration makes them, and the cards are drawn in headless Chrome.
+// Screenshots of the cards without Home Assistant: the entities are made from what PS Export Bridge answers on its web API,
+// as the PS Export Bridge integration makes them, and the cards are drawn in headless Chrome.
 //
 //   node tools/card-shots.mjs http://<console-ip>:9161 docs/screenshots   (CHROME=<path to chrome> if it is elsewhere)
 //
@@ -16,7 +16,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const get = async (path) => (await fetch(base + path)).json();
 const P = "ps5";
 
-// ---- the entities, as ha_ps5 makes them from ps5-ha's answers ----
+// ---- the entities, as the integration makes them from the payload's answers ----
 const [state, extras, games, account] = await Promise.all([get("/api/state"), get("/api/ha/extras"), get("/api/ha/games"),
   get("/api/psn/overview").catch(() => ({}))]);
 const now = new Date().toISOString();
@@ -54,13 +54,13 @@ const device = { name: "PS5", model: (state.console || {}).model, sw_version: (s
 const work = join(tmpdir(), "ps5-card-shots-" + process.pid);
 mkdirSync(work, { recursive: true });
 mkdirSync(outDir, { recursive: true });
-copyFileSync(join(root, "ps5-cards.js"), join(work, "ps5-cards.js"));
+copyFileSync(join(root, "ps-export-bridge-card.js"), join(work, "ps-export-bridge-card.js"));
 writeFileSync(join(work, "fixture.js"), `window.FIXTURE = ${JSON.stringify({ states, device, base })};`);
 writeFileSync(join(work, "index.html"), `<!DOCTYPE html><meta charset="utf-8"><title>cards</title>
 <style>html,body{margin:0;background:#070a14}#stage{padding:24px;display:inline-block}</style>
 <div id="stage"></div>
 <script>customElements.define("ha-card", class extends HTMLElement { connectedCallback() { this.style.display = "block"; } });</script>
-<script src="fixture.js"></script><script src="ps5-cards.js"></script>
+<script src="fixture.js"></script><script src="ps-export-bridge-card.js"></script>
 <script>
 const F = window.FIXTURE;
 // Curves: a calm random walk around each sensor's value, so the charts are drawn.
@@ -146,32 +146,32 @@ try {
   const openFirst = `(() => { const c = document.querySelector("#stage > *").shadowRoot; const row = c.querySelector("tr[data-g]"); row && row.click(); return true; })()`;
   const SHOTS = process.argv[4] === "candidates" ? [
     ["candidates", ["PPSA38500", "PPSA01603", "PPSA08330", "PPSA12544", "PPSA06465", "PPSA01474", "PPSA08560", "PPSA28180", "PPSA07631", "PPSA01325", "PPSA02177", "PPSA23566"]
-      .map((id) => ["ps5-now-playing-card", {}, 0, id]), 3, 560, 1, 4000],
+      .map((id) => ["ps-export-bridge-now-playing-card", {}, 0, id]), 3, 560, 1, 4000],
   ] : process.argv[4] === "variety" ? [
     // The same cards with other games running, to show how the art carries a card.
-    ["now-playing-hogwarts-legacy", [["ps5-now-playing-card", {}, 0, "PPSA01603"]], 1, 620, 2, 2000],
-    ["now-playing-god-of-war-ragnarok", [["ps5-now-playing-card", {}, 0, "PPSA08330"]], 1, 620, 2, 2000],
-    ["now-playing-silksong", [["ps5-now-playing-card", {}, 0, "PPSA12544"]], 1, 620, 2, 2000],
-    ["now-playing-saros", [["ps5-now-playing-card", {}, 0, "PPSA07631"]], 1, 620, 2, 2000],
-    ["compact-hogwarts-legacy", [["ps5-compact-card", {}, 0, "PPSA01603"]], 1, 620, 2, 2000],
-    ["compact-plus-saros", [["ps5-compact-plus-card", {}, 0, "PPSA07631"]], 1, 620, 2, 2000],
-    ["compact-plus-silksong", [["ps5-compact-plus-card", {}, 0, "PPSA12544"]], 1, 620, 2, 2000],
-    ["dashboard-top-hogwarts-legacy", [["ps5-dashboard-card", {}, 0, "PPSA01603"]], 1, 1500, 1, 800],
+    ["now-playing-hogwarts-legacy", [["ps-export-bridge-now-playing-card", {}, 0, "PPSA01603"]], 1, 620, 2, 2000],
+    ["now-playing-god-of-war-ragnarok", [["ps-export-bridge-now-playing-card", {}, 0, "PPSA08330"]], 1, 620, 2, 2000],
+    ["now-playing-silksong", [["ps-export-bridge-now-playing-card", {}, 0, "PPSA12544"]], 1, 620, 2, 2000],
+    ["now-playing-saros", [["ps-export-bridge-now-playing-card", {}, 0, "PPSA07631"]], 1, 620, 2, 2000],
+    ["compact-hogwarts-legacy", [["ps-export-bridge-compact-card", {}, 0, "PPSA01603"]], 1, 620, 2, 2000],
+    ["compact-plus-saros", [["ps-export-bridge-compact-plus-card", {}, 0, "PPSA07631"]], 1, 620, 2, 2000],
+    ["compact-plus-silksong", [["ps-export-bridge-compact-plus-card", {}, 0, "PPSA12544"]], 1, 620, 2, 2000],
+    ["dashboard-top-hogwarts-legacy", [["ps-export-bridge-dashboard-card", {}, 0, "PPSA01603"]], 1, 1500, 1, 800],
   ] : [
-    ["dashboard", one("ps5-dashboard-card"), 1, 1500, 1, 4200],
-    ["dashboard-top", one("ps5-dashboard-card"), 1, 1500, 1, 800],
-    ["card-compact", one("ps5-compact-card"), 1, 620, 2, 2000],
-    ["card-compact-plus", one("ps5-compact-plus-card"), 1, 620, 2, 2000],
-    ["card-now-playing", one("ps5-now-playing-card"), 1, 620, 2, 2000],
-    ["card-header", one("ps5-header-card"), 1, 760, 2, 2000],
-    ["card-live", one("ps5-live-card"), 1, 620, 2, 2000],
-    ["card-temperatures", one("ps5-temperatures-card"), 1, 620, 2, 2000],
-    ["card-storage", one("ps5-storage-card"), 1, 620, 2, 2000],
-    ["card-trophy-history", one("ps5-trophy-history-card", { count: 5 }), 1, 480, 2, 2000],
-    ["card-games", one("ps5-games-card", { count: 6 }), 1, 480, 2, 2000],
-    ["card-play-time", one("ps5-play-time-card"), 1, 1300, 1, 620],
-    ["card-play-time-narrow", one("ps5-play-time-card"), 1, 420, 2, 1250],
-    ["card-trophy-list", one("ps5-play-time-card"), 1, 1300, 1, 900, openFirst],
+    ["dashboard", one("ps-export-bridge-dashboard-card"), 1, 1500, 1, 4200],
+    ["dashboard-top", one("ps-export-bridge-dashboard-card"), 1, 1500, 1, 800],
+    ["card-compact", one("ps-export-bridge-compact-card"), 1, 620, 2, 2000],
+    ["card-compact-plus", one("ps-export-bridge-compact-plus-card"), 1, 620, 2, 2000],
+    ["card-now-playing", one("ps-export-bridge-now-playing-card"), 1, 620, 2, 2000],
+    ["card-header", one("ps-export-bridge-header-card"), 1, 760, 2, 2000],
+    ["card-live", one("ps-export-bridge-live-card"), 1, 620, 2, 2000],
+    ["card-temperatures", one("ps-export-bridge-temperatures-card"), 1, 620, 2, 2000],
+    ["card-storage", one("ps-export-bridge-storage-card"), 1, 620, 2, 2000],
+    ["card-trophy-history", one("ps-export-bridge-trophy-history-card", { count: 5 }), 1, 480, 2, 2000],
+    ["card-games", one("ps-export-bridge-games-card", { count: 6 }), 1, 480, 2, 2000],
+    ["card-play-time", one("ps-export-bridge-play-time-card"), 1, 1300, 1, 620],
+    ["card-play-time-narrow", one("ps-export-bridge-play-time-card"), 1, 420, 2, 1250],
+    ["card-trophy-list", one("ps-export-bridge-play-time-card"), 1, 1300, 1, 900, openFirst],
   ];
   for (const [name, items, columns, width, scale, maxHeight, before] of SHOTS) {
     await send("Emulation.setDeviceMetricsOverride", { width: columns * width + (columns - 1) * 18 + 48, height: 1000, deviceScaleFactor: scale, mobile: false });

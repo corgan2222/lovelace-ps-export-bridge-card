@@ -7,7 +7,7 @@
       "type": "panel",
       "cards": [
         {
-          "type": "custom:ps5-dashboard-card"
+          "type": "custom:ps-export-bridge-dashboard-card"
         }
       ]
     },
@@ -199,13 +199,13 @@
               "heading": "Compact"
             },
             {
-              "type": "custom:ps5-compact-card"
+              "type": "custom:ps-export-bridge-compact-card"
             },
             {
-              "type": "custom:ps5-storage-card"
+              "type": "custom:ps-export-bridge-storage-card"
             },
             {
-              "type": "custom:ps5-temperatures-card"
+              "type": "custom:ps-export-bridge-temperatures-card"
             }
           ]
         },
@@ -217,10 +217,10 @@
               "heading": "Live and CPU"
             },
             {
-              "type": "custom:ps5-live-card"
+              "type": "custom:ps-export-bridge-live-card"
             },
             {
-              "type": "custom:ps5-cpu-card"
+              "type": "custom:ps-export-bridge-cpu-card"
             }
           ]
         },
@@ -232,10 +232,10 @@
               "heading": "Games"
             },
             {
-              "type": "custom:ps5-play-time-card"
+              "type": "custom:ps-export-bridge-play-time-card"
             },
             {
-              "type": "custom:ps5-trophies-card",
+              "type": "custom:ps-export-bridge-trophies-card",
               "trophy_sort": "recent"
             }
           ]
