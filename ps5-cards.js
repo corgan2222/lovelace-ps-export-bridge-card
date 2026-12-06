@@ -568,10 +568,11 @@ const F_FPS = () => pick("fps_minutes", [10, 30, 60, 180]);
 const F_MODE = (list) => pick(list + "_mode", ["only", "except"], null, "mode");
 const F_PLATFORMS = () => [F_MODE("platforms"), pick("platforms", ["PS5", "PS4", "PS3"], { multiple: true, mode: "list" })];
 const F_COLUMNS = () => [F_MODE("columns"), pick("columns", GAME_COLUMNS, { multiple: true, mode: "list" }, "col")];
-const F_GAMES = [F_MODE("games"), F_GAMES_LIST];
+const F_GAMES = () => [F_MODE("games"), F_GAMES_LIST];
 const F_SECTIONS = () => [F_MODE("sections"), pick("sections", SECTIONS, { multiple: true, mode: "list" })];
-/* What a card does while the console is off; only the boxes of the whole page can shrink to a line. */
-const F_OFF = (shrink) => pick("off", shrink ? ["keep", "hide", "shrink"] : ["keep", "hide"], null, "offopt");
+/* What a card does while the console is off. Only the boxes of the whole page keep their last values or shrink
+   to a line; the other cards can only hide (they read `off: keep` as no wish, so an old config still draws). */
+const F_OFF = (boxes) => pick("off", boxes ? ["keep", "hide", "shrink"] : ["hide"], null, "offopt");
 const NOW_PARTS = ["id", "run", "today", "total", "trophies", "latest", "fps", "curve"];
 Ps5NowPlayingCard.getConfigForm = form(() => [F_DEVICE, F_OFF(), F_IDLE(), F_FPS(),
   F_MODE("parts"), pick("parts", NOW_PARTS, { multiple: true, mode: "list" }, "part")]);
@@ -1035,7 +1036,7 @@ class Ps5DashboardCard extends Ps5Card {
    web page) or from Home Assistant's PlayStation Network integration; psn_device only counts for the latter. */
 Ps5DashboardCard.getConfigForm = form(() => [F_DEVICE, F_OFF(true), pick("account", ["mqtt", "integration", "none"]),
   { name: "psn_device", selector: { device: { filter: [{ integration: "playstation_network" }] } } },
-  F_SECTIONS(), F_COLUMNS(), F_GAMES, F_PLATFORMS(),
+  F_SECTIONS(), F_COLUMNS(), F_GAMES(), F_PLATFORMS(),
   pick("trophy_sort", ["progress", "recent", "name"]), F_IDLE(), F_FPS()]);
 
 /* One box of the page as a card of its own. */
@@ -1055,8 +1056,8 @@ class Ps5HeaderCard extends Ps5DashboardCard {
 Ps5HeaderCard.getConfigForm = form(() => [F_DEVICE, pick("account", ["mqtt", "integration", "none"]),
   { name: "psn_device", selector: { device: { filter: [{ integration: "playstation_network" }] } } }]);
 [Ps5LiveCard, Ps5TemperaturesCard, Ps5CpuCard, Ps5StorageCard].forEach((c) => { c.getConfigForm = form(() => [F_DEVICE, F_OFF(true)]); });
-Ps5PlayTimeCard.getConfigForm = form(() => [F_DEVICE, F_COLUMNS(), F_GAMES, F_PLATFORMS()]);
-Ps5TrophiesCard.getConfigForm = form(() => [F_DEVICE, F_COLUMNS(), F_GAMES, F_PLATFORMS(), pick("trophy_sort", ["progress", "recent", "name"])]);
+Ps5PlayTimeCard.getConfigForm = form(() => [F_DEVICE, F_COLUMNS(), F_GAMES(), F_PLATFORMS()]);
+Ps5TrophiesCard.getConfigForm = form(() => [F_DEVICE, F_COLUMNS(), F_GAMES(), F_PLATFORMS(), pick("trophy_sort", ["progress", "recent", "name"])]);
 
 /* The running game in one row, with gauges for frame rate, GPU power, CPU load and total power: small enough
    to sit among other cards. While no game runs: the game played last, the gauges of the console as it is. */

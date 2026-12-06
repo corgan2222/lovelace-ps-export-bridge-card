@@ -146,7 +146,7 @@ Every card has a visual editor, so none of this has to be typed. The same option
 |---|---|---|---|
 | `device` | a device | The PS5. Offers the ps5-ha device from MQTT and from ha_ps5. | all |
 | `prefix` | text, default `ps5` | The start of the entity IDs, used when no `device` is set. `ha_ps5` for the integration. | all |
-| `off` | `keep`, `hide`, `shrink` | While the console is off: show the last values, hide the card, or shrink it to one line. | all but header and the games cards; `shrink` only for the boxes of the page |
+| `off` | `keep`, `hide`, `shrink` | While the console is off: show the last values, hide the card, or shrink it to one line. | `keep` and `shrink` for the dashboard and its boxes (live, temperatures, CPU, storage); compact, compact plus and now playing only offer `hide` |
 | `idle` | `last`, `hide` | While no game runs: show the last game, or hide the box. | now playing, dashboard |
 | `fps_minutes` | `10`, `30`, `60`, `180` | How much time the frame rate curve covers. | now playing, dashboard |
 | `parts` | `id`, `run`, `today`, `total`, `trophies`, `latest`, `fps`, `curve` | The parts of the card. | now playing |
