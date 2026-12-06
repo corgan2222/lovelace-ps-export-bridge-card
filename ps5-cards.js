@@ -776,6 +776,8 @@ class Ps5DashboardCard extends Ps5Card {
   getGridOptions() { return { columns: "full", rows: "auto" }; }
   setConfig(config) {
     this._config = Object.assign({ prefix: "ps5", trophy_sort: "progress" }, config || {});
+    /* A new config starts the table afresh: its sort order, filters and opened games. */
+    this._gs = null; this._gf = null; this._open = {};
     this._built = false;
     if (this._hass) this.hass = this._hass;
   }
