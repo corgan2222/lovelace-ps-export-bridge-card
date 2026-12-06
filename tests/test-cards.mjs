@@ -113,6 +113,21 @@ delete ents["binary_sensor.ha_ps5_game_running"];
 assert.equal(ctx.devicePrefix({ entities: ents }, { device: "d1" }), "ha_ps5", "same registry object: the first answer stands");
 assert.equal(ctx.devicePrefix({ entities: { ...ents } }, { device: "d1", prefix: "x" }), "x", "a new registry object is searched again");
 assert.equal(ctx.devicePrefix({}, {}), "ps5");
+// A list option that is no list is refused when the config is set; the picker offers the first console it finds.
+for (const k of ["sections", "columns", "games", "platforms", "parts", "blocks"]) {
+  assert.throws(() => card({ [k]: "now" }), /must be a list/, k);
+  assert.throws(() => new (vm.runInNewContext("Ps5DashboardCard", ctx))().setConfig({ [k]: {} }), /must be a list/, k);
+}
+assert.doesNotThrow(() => card({ platforms: [], parts: null }));
+const states = { "binary_sensor.ha_ps5_game_running": {}, "sensor.x": {} };
+assert.equal(ctx.stubPrefix({ states }), "ha_ps5");
+assert.equal(ctx.stubPrefix({ states: {} }), "ps5");
+assert.equal(ctx.stubPrefix(undefined), "ps5");
+assert.deepEqual(JSON.parse(JSON.stringify(vm.runInNewContext("Ps5CompactCard", ctx).getStubConfig({ states }))), { prefix: "ha_ps5" });
+// More-info opens only for an entity that exists: with none, the click does nothing (this stub has no dispatchEvent).
+const shown = card({}); shown._hass = { states: {} };
+assert.doesNotThrow(() => shown._moreInfo("sensor.ps5_game"));
+assert.doesNotThrow(() => shown._moreInfo(""));
 // A play time that is no number reads as a dash, not "NaNm".
 assert.equal(dur("abc" * 60), "–");
 assert.equal(dur("abc"), "–");

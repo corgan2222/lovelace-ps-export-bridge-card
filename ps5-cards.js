@@ -155,6 +155,7 @@ class Ps5Card extends HTMLElement {
     }
   }
   setConfig(config) {
+    checkLists(config);
     this._config = Object.assign({ prefix: "ps5" }, config || {});
     this._sig = null;
     if (this._hass) this.hass = this._hass;
@@ -191,7 +192,9 @@ class Ps5Card extends HTMLElement {
     return c.platforms_mode === "except" ? p.every((x) => listed(c, "platforms", x)) : p.some((x) => listed(c, "platforms", x));
   }
   _after() {}
+  /* Opens the more-info dialog of an entity; for one that does not exist (yet) a click does nothing. */
   _moreInfo(entityId) {
+    if (!entityId || !(this._hass && this._hass.states[entityId])) return;
     const ev = new Event("hass-more-info", { bubbles: true, composed: true });
     ev.detail = { entityId };
     this.dispatchEvent(ev);
@@ -201,7 +204,7 @@ class Ps5Card extends HTMLElement {
 
 /* The running game with its art, or the last one played when nothing runs. */
 class Ps5NowPlayingCard extends Ps5Card {
-  static getStubConfig() { return { prefix: "ps5" }; }
+  static getStubConfig(hass) { return { prefix: stubPrefix(hass) }; }
   getGridOptions() { return { columns: 12, rows: "auto", min_columns: 6 }; }
   getCardSize() { return 6; }
   _ids() {
@@ -374,7 +377,7 @@ ha-card{cursor:pointer}`;
 
 /* The latest trophies (image.<prefix>_trophy_history_1 … _10); retained at the broker, so shown while the console is off. */
 class Ps5TrophyHistoryCard extends Ps5Card {
-  static getStubConfig() { return { prefix: "ps5", count: 10 }; }
+  static getStubConfig(hass) { return { prefix: stubPrefix(hass), count: 10 }; }
   getGridOptions() { return { columns: 6, rows: "auto", min_columns: 4 }; }
   getCardSize() { return 1 + Math.ceil((this._config && this._config.count || 10) * 0.9); }
   _ids() {
@@ -420,7 +423,7 @@ class Ps5TrophyHistoryCard extends Ps5Card {
 /* Every game entity (image.<prefix>_game_<key>): icon, trophy progress and play time.
    sort: recent (default), progress, played. count: how many, default all. */
 class Ps5GamesCard extends Ps5Card {
-  static getStubConfig() { return { prefix: "ps5", sort: "recent", count: 8 }; }
+  static getStubConfig(hass) { return { prefix: stubPrefix(hass), sort: "recent", count: 8 }; }
   getGridOptions() { return { columns: 12, rows: "auto", min_columns: 6 }; }
   _ids() { return this._hass ? this._gameIds() : []; }
   _css() {
@@ -478,6 +481,18 @@ function listed(cfg, list, value, empty) {
 /* The answer per device, kept for as long as Home Assistant hands out the same registry object (it makes a new one
    when the registry changes), so a state update does not walk every entity again. */
 const PREFIXES = new WeakMap();
+/* The options that hold a list: a card given anything else would fail later, deep in its drawing. */
+const LIST_OPTIONS = ["sections", "columns", "games", "platforms", "parts", "blocks"];
+function checkLists(config) {
+  LIST_OPTIONS.forEach((k) => {
+    if (config && config[k] != null && !Array.isArray(config[k])) throw new Error("ps5-cards: \"" + k + "\" must be a list");
+  });
+}
+/* For a card added from the picker: the prefix of the first console in Home Assistant, else "ps5". */
+function stubPrefix(hass) {
+  const hit = Object.keys((hass && hass.states) || {}).find((id) => id.startsWith("binary_sensor.") && id.endsWith("_game_running"));
+  return hit ? hit.slice(14, -13) : "ps5";
+}
 function devicePrefix(hass, cfg) {
   const ents = hass.entities || {};
   let hit;
@@ -539,7 +554,7 @@ function fmtDate(iso) {
 }
 
 Object.assign(TEXT.en, {
-  live: "Live", temps: "Temperatures", storage: "Storage", games: "Games", offline: "PS5 is off", since: "since", valuesfrom: "values from", platform: "Platform", fall: "All", fmissing: "Only trophies still to earn", allearned: "Every trophy of this game is earned.", fstate: { all: "All", done: "100%", open: "Started", none: "Not started", played: "Played" }, ofplayers: "of players", nolist: "The trophy list comes with \"Use the account\" on ps5-ha’s web page.", free: "free", absent: "not connected", ext: "Extended",
+  live: "Live", temps: "Temperatures", storage: "Storage", games: "Games", offline: "PS5 is off", since: "since", valuesfrom: "values from", platform: "Platform", fall: "All", fmissing: "Only trophies still to earn", allearned: "Every trophy of this game is earned.", fstate: { all: "All", done: "100%", open: "Started", none: "Not started", played: "Played" }, ofplayers: "of players", nolist: "The trophy list comes with \"Use the account\" on ps5-ha’s web page.", free: "free", absent: "not connected", ext: "Extended", needsext: "Needs extended values in ps5-ha",
   game: "Game", playedH: "Played", sessions: "Sessions", lastp: "Last played",
   lasttr: "Last trophy", up: "up", firmware: "firmware", page: "Console page",
   level: "Level", intotal: "in total", ngames: "games", offshort: "offline", last3h: "last 3 hours", rails: "Power rails", cores: "logical cores", of: "of",
@@ -560,7 +575,7 @@ Object.assign(TEXT.en, {
     last: "Show the last game", hide: "Hide the box", 10: "10 minutes", 30: "30 minutes", 60: "1 hour", 180: "3 hours" },
 });
 Object.assign(TEXT.de, {
-  live: "Live", temps: "Temperaturen", storage: "Speicher", games: "Spiele", offline: "PS5 ist aus", since: "seit", valuesfrom: "Werte von", platform: "Plattform", fall: "Alle", fmissing: "Nur fehlende Trophäen", allearned: "Alle Trophäen dieses Spiels sind geholt.", fstate: { all: "Alle", done: "100 %", open: "Angefangen", none: "Nicht begonnen", played: "Gespielt" }, ofplayers: "der Spieler", nolist: "Die Trophäen-Liste kommt mit \"Use the account\" auf der Webseite von ps5-ha.", free: "frei", absent: "nicht angesteckt", ext: "Erweitert",
+  live: "Live", temps: "Temperaturen", storage: "Speicher", games: "Spiele", offline: "PS5 ist aus", since: "seit", valuesfrom: "Werte von", platform: "Plattform", fall: "Alle", fmissing: "Nur fehlende Trophäen", allearned: "Alle Trophäen dieses Spiels sind geholt.", fstate: { all: "Alle", done: "100 %", open: "Angefangen", none: "Nicht begonnen", played: "Gespielt" }, ofplayers: "der Spieler", nolist: "Die Trophäen-Liste kommt mit \"Use the account\" auf der Webseite von ps5-ha.", free: "frei", absent: "nicht angesteckt", ext: "Erweitert", needsext: "Braucht erweiterte Werte in ps5-ha",
   game: "Spiel", playedH: "Gespielt", sessions: "Sitzungen", lastp: "Zuletzt gespielt",
   lasttr: "Letzte Trophäe", up: "läuft seit", firmware: "Firmware", page: "Seite der Konsole",
   level: "Level", intotal: "insgesamt", ngames: "Spiele", offshort: "aus", last3h: "letzte 3 Stunden", rails: "Stromschienen", cores: "logische Kerne", of: "von",
@@ -798,10 +813,11 @@ tr.tl{display:block}tr.tl td{display:block;padding:0 0 6px}
 /* The whole page in one card, for a view of type "panel". `sections` chooses the boxes, `games` the game
    entities (empty: all), `psn_device` adds the PlayStation Network account to the header. */
 class Ps5DashboardCard extends Ps5Card {
-  static getStubConfig() { return {}; }
+  static getStubConfig(hass) { return { prefix: stubPrefix(hass) }; }
   getCardSize() { return 20; }
   getGridOptions() { return { columns: "full", rows: "auto" }; }
   setConfig(config) {
+    checkLists(config);
     this._config = Object.assign({ prefix: "ps5", trophy_sort: "progress" }, config || {});
     /* A new config starts the table afresh: its sort order, filters and opened games. */
     this._gs = null; this._gf = null; this._open = {};
@@ -869,7 +885,8 @@ class Ps5DashboardCard extends Ps5Card {
       });
     }
     const hero = [this._has("now") ? `<div id="now"></div>` : "", box("live", "live", t.live)].filter(Boolean);
-    const cpu = this._ext ? box("cpu", "cpu_load", "CPU") : "", disks = box("storage", "storage", t.storage);
+    /* On the page the CPU box stays out without extended values; the CPU card (bare) says what is missing. */
+    const cpu = this._ext || c.bare ? box("cpu", "cpu_load", "CPU") : "", disks = box("storage", "storage", t.storage);
     const mid = [box("temps", "temperature", t.temps), cpu || disks].filter(Boolean);
     const row = (cells, id) => cells.length ? `<div class="g2${cells.length < 2 ? " solo" : ""}" id="${id}">${cells.join("")}</div>` : "";
     this.shadowRoot.innerHTML = `<style>${BASE_CSS}${DASH_CSS}</style><ha-card><div class="wrap${c.bare ? " bare" : ""}">${c.bare && !c.head ? "" : "<header></header>"}<div id="offbar"></div>` +
@@ -1007,7 +1024,9 @@ class Ps5DashboardCard extends Ps5Card {
         if (v != null && tot) return `<div class="disk full" data-e="${e(k)}"><div class="top"><b style="font-size:14px">${t.disk[k]}</b><span>${gb(v)} ${t.free} ${t.of} ${gb(tot)}</span></div><div class="tk"><i style="width:${Math.max(0, Math.min(100, 100 * (1 - v / tot))).toFixed(1)}%"></i></div></div>`;
         return `<div class="disk" data-e="${e(k)}"><div><b style="font-size:14px">${t.disk[k]}</b><br><span>${v == null ? t.absent : t.free}</span></div><b class="num">${v == null ? "–" : v >= 1000 ? (v / 1000).toFixed(2) + " TB" : v.toFixed(0) + " GB"}</b></div>`; }).join("") + `</div>`);
     }
-    if (this._ext) {
+    if (c.bare && this._has("cpu") && !this._ext) {
+      this._set("#cpu .bd", `<div class="empty">${t.needsext}</div>`);
+    } else if (this._ext) {
       const cores = this._list("cpu_core_"), rails = this._list("power_rail_").map((s) => { const n = s.attributes.friendly_name || "", a = n.indexOf("("), b = n.indexOf(")");
         return [a >= 0 && b > a ? n.slice(a + 1, b) : s.entity_id, num(s.state) || 0, s.entity_id]; }).sort((x, y) => y[1] - x[1]);
       const mhz = this._num("cpu_frequency"), top = Math.max(...rails.map((r) => r[1]), 1);
@@ -1091,7 +1110,7 @@ Ps5TrophiesCard.getConfigForm = form(() => [F_DEVICE, F_COLUMNS(), F_GAMES(), F_
 /* The running game in one row, with gauges for frame rate, GPU power, CPU load and total power: small enough
    to sit among other cards. While no game runs: the game played last, the gauges of the console as it is. */
 class Ps5CompactCard extends Ps5Card {
-  static getStubConfig() { return {}; }
+  static getStubConfig(hass) { return { prefix: stubPrefix(hass) }; }
   getCardSize() { return 2; }
   getGridOptions() { return { columns: 12, rows: "auto", min_columns: 6 }; }
   _ids() {
