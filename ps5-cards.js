@@ -34,18 +34,28 @@ function lang(hass) {
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
+/* A picture URL for `url('…')` inside a style attribute: quotes, brackets, spaces and the backslash are
+   percent-encoded, so nothing in the address can end the url() or the attribute. */
+function cssUrl(u) {
+  return esc(String(u == null ? "" : u).replace(/[\s'"()\\]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")));
+}
 function num(v) {
   const n = parseFloat(v);
   return isFinite(n) ? n : null;
 }
-/* Minutes to "3h 34m", "43m". */
+/* A number for HTML: every attribute of an entity is text from outside, so what goes into markup as a figure
+   passes through here (0 when it is no number). */
+const n0 = (v) => num(v) || 0;
+/* Minutes to "3h 34m", "43m"; "–" when there is no number. */
 function dur(min) {
+  min = num(min);
   if (min == null) return "–";
   const m = Math.max(0, Math.round(min));
   return m >= 60 ? Math.floor(m / 60) + "h " + (m % 60) + "m" : m + "m";
 }
 /* A long play time in weeks, days and hours: "6w 3d", "3d 18h", below a day as dur(); German says W and T. */
 function span(min, l) {
+  min = num(min);
   if (min == null) return "–";
   const h = Math.floor(Math.max(0, Math.round(min)) / 60), d = Math.floor(h / 24), w = Math.floor(d / 7), de = l === "de";
   return w ? w + (de ? "W " : "w ") + (d % 7) + (de ? "T" : "d") : d ? d + (de ? "T " : "d ") + (h % 24) + "h" : dur(min);
@@ -98,7 +108,7 @@ function gameRow(a) {
   /* A game from the account alone carries zeros for its grades: then the list counts. */
   const own = GRADES.some((g) => a[g] > 0);
   GRADES.forEach((g) => {
-    grades[g] = own ? [a["earned_" + g] || 0, a[g] || 0] : [list.filter((x) => x.grade === g && x.earned).length, list.filter((x) => x.grade === g).length];
+    grades[g] = own ? [n0(a["earned_" + g]), n0(a[g])] : [list.filter((x) => x.grade === g && x.earned).length, list.filter((x) => x.grade === g).length];
   });
   const icon = (x) => (x && x.icon ? base + x.icon : "");
   let lastTrophy = null;
@@ -114,7 +124,7 @@ function gameRow(a) {
   const id = a.title_id || "";
   const plats = String(a.platform || (id.startsWith("PPSA") ? "PS5" : id.startsWith("CUSA") ? "PS4" : "")).split(",").map((x) => x.trim()).filter((x) => x && x !== "PSPC");
   return { grades, lastTrophy, list, base, last: lastTrophy && lastTrophy.at ? Date.parse(lastTrophy.at) || 0 : 0,
-    played: Math.max(a.played_hours || 0, a.account_played_hours || 0), sessions: a.account_sessions || a.sessions || 0,
+    played: Math.max(n0(a.played_hours), n0(a.account_played_hours)), sessions: n0(a.account_sessions) || n0(a.sessions),
     lastp: Date.parse(a.last_played || a.account_last_played || 0) || 0,
     platform: plats.join(","), plats };
 }
@@ -265,7 +275,7 @@ ha-card{cursor:pointer}`;
 
     const part = (x) => listed(this._config, "parts", x);
     const badge = running ? `<span class="badge on"><i></i>${t.ingame}</span>` : `<span class="badge"><i></i>${consoleOn ? t.idle : t.off}</span>`;
-    let h = (bg ? `<div class="art${bgIcon ? " icon" : ""}" style="background-image:url('${esc(bg)}')"></div>` : "") +
+    let h = (bg ? `<div class="art${bgIcon ? " icon" : ""}" style="background-image:url('${cssUrl(bg)}')"></div>` : "") +
       `<div class="in"><div class="head">${PAD}${running ? t.now : t.last}<span class="r">${badge}</span></div>` +
       `<div class="title">${esc(name || "—")}</div>`;
     const sub = titleId || (gEnt && gEnt.attributes.title_id) || "";
@@ -298,8 +308,8 @@ ha-card{cursor:pointer}`;
         `<circle cx="27" cy="27" r="22" fill="none" stroke="url(#ps5g)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - f)).toFixed(1)}"/>` +
         `<defs><linearGradient id="ps5g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5c542"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs></svg>` +
         `<div class="pct num">${Math.round(pr)}%</div></div><div><span class="lbl2">${t.trophies}</span>` +
-        `<div><b class="num" style="font-size:19px">${tr.earned != null ? tr.earned : "–"}</b><span style="color:#8e9bc4"> / ${tr.trophies}</span></div>` +
-        `<div class="grades">${GRADES.map((g) => `<span><i class="gdot" style="background:${GRADE[g]};box-shadow:0 0 6px ${GRADE[g]}"></i><b class="num">${tr["earned_" + g] || 0}</b><s>/${tr[g] || 0}</s></span>`).join("")}</div></div></div>`;
+        `<div><b class="num" style="font-size:19px">${num(tr.earned) != null ? num(tr.earned) : "–"}</b><span style="color:#8e9bc4"> / ${n0(tr.trophies)}</span></div>` +
+        `<div class="grades">${GRADES.map((g) => `<span><i class="gdot" style="background:${GRADE[g]};box-shadow:0 0 6px ${GRADE[g]}"></i><b class="num">${n0(tr["earned_" + g])}</b><s>/${n0(tr[g])}</s></span>`).join("")}</div></div></div>`;
     }
     h += `</div>`;
     if (tr && tr.last_trophy && part("latest")) {
@@ -426,10 +436,10 @@ class Ps5GamesCard extends Ps5Card {
       const a = s.attributes, plat = a.platinum_earned === true || a.platinum_earned === "true";
       const meta = [];
       if (a.played_hours != null) meta.push(dur(a.played_hours * 60) + " " + t.played);
-      if (a.trophies) meta.push(`${a.earned || 0}/${a.trophies} ${CUP.replace('class="ico"', 'style="width:12px;height:12px;vertical-align:-1px"')}`);
+      if (a.trophies) meta.push(`${n0(a.earned)}/${n0(a.trophies)} ${CUP.replace('class="ico"', 'style="width:12px;height:12px;vertical-align:-1px"')}`);
       return `<div class="g" data-e="${esc(s.entity_id)}"><img src="${esc(a.entity_picture)}" alt=""><div class="b">` +
         `<div class="n">${esc(a.name)}</div><div class="m">${meta.join("<span>·</span>")}${plat ? ` <span class="p">PLAT</span>` : ""}</div>` +
-        (a.trophies ? `<div class="bar${plat ? " plat" : ""}"><div style="width:${Math.max(0, Math.min(100, a.progress || 0))}%"></div></div>` : "") +
+        (a.trophies ? `<div class="bar${plat ? " plat" : ""}"><div style="width:${Math.max(0, Math.min(100, n0(a.progress)))}%"></div></div>` : "") +
         `</div></div>`;
     });
     return `<ha-card><div class="in"><div class="head">${PAD}${esc(this._config.title || t.games)}<span class="r num">${list.length}</span></div>` +
@@ -975,7 +985,7 @@ class Ps5DashboardCard extends Ps5Card {
     if (this._has("games")) {
       /* One table for play time and trophies. A game the console does not have comes from the account with its
          list of trophies only: its grades and its latest trophy are worked out from that list (gameRow). */
-      const all = this._games().map((s) => Object.assign({ s, a: s.attributes, name: s.attributes.name, progress: s.attributes.trophies ? s.attributes.progress || 0 : -1 }, gameRow(s.attributes)));
+      const all = this._games().map((s) => Object.assign({ s, a: s.attributes, name: s.attributes.name, progress: s.attributes.trophies ? n0(s.attributes.progress) : -1 }, gameRow(s.attributes)));
       const gs = this._gs || (this._gs = { key: { progress: "progress", recent: "last", name: "name" }[c.trophy_sort] || "lastp", dir: c.trophy_sort === "name" ? 1 : -1 });
       const gf = this._gf || (this._gf = { plat: "all", state: "all", missing: "no" });
       /* The filters: by platform, and by how far a game is. */
@@ -1000,7 +1010,7 @@ class Ps5DashboardCard extends Ps5Card {
         rows.map((r) => { const a = r.a, lt = r.lastTrophy, id = esc(r.s.entity_id);
           let h = `<tr data-g="${id}"><td class="c-g"><div class="gc"><img loading="lazy" src="${esc(a.entity_picture)}" alt=""><div><b>${esc(a.name)}</b><small>${esc(a.title_id || a.set || "")}</small></div></div></td>` +
             (has("platform") ? `<td class="c-pf">${r.plats.map((p) => `<span class="pf ${/^PS[345]$/.test(p) ? p : "o"}">${esc(p)}</span>`).join("")}</td>` : "") +
-            (has("trophies") ? `<td class="c-tr" data-l="${t.trophies}">${a.trophies ? `<div class="bar wide${r.progress >= 100 ? " full" : ""}"><div class="tk"><i style="width:${Math.max(0, Math.min(100, a.progress || 0))}%"></i><span class="num">${a.earned || 0} / ${a.trophies} · ${a.progress || 0}%</span></div></div>` : ""}</td>` : "") +
+            (has("trophies") ? `<td class="c-tr" data-l="${t.trophies}">${a.trophies ? `<div class="bar wide${r.progress >= 100 ? " full" : ""}"><div class="tk"><i style="width:${Math.max(0, Math.min(100, n0(a.progress)))}%"></i><span class="num">${n0(a.earned)} / ${n0(a.trophies)} · ${n0(a.progress)}%</span></div></div>` : ""}</td>` : "") +
             (has("grades") ? `<td class="c-gr" data-l="P/G/S/B">${a.trophies ? `<div class="cups">${GRADES.map((g) => { const e = r.grades[g][0], n = r.grades[g][1];
               return n ? `<span class="cup${e >= n ? " all" : e ? "" : " zero"}" style="--g:${GRADE[g]}" title="${g}"><i></i><b class="num">${e}</b><u class="num">/${n}</u></span>` : `<span class="cup none"></span>`; }).join("")}</div>` : ""}</td>` : "") +
             (has("last") ? `<td class="c-lt" data-l="${t.lasttr}">${lt ? `<div class="tc">${lt.icon ? `<img loading="lazy" src="${esc(lt.icon)}" alt="">` : ""}<div>${esc((en && a.last_trophy_en && lt.own) ? a.last_trophy_en : lt.name)}<small>${esc(date(lt.at))}${lt.grade ? " · " + esc(lt.grade) : ""}</small></div></div>` : ""}</td>` : "") +
@@ -1010,7 +1020,7 @@ class Ps5DashboardCard extends Ps5Card {
           const shown = gf.missing === "yes" ? r.list.filter((x) => !x.earned) : r.list;
           if (open[r.s.entity_id]) h += `<tr class="tl"><td colspan="${count}"><div class="tg">` + (r.list.length && !shown.length ? `<div class="m">${t.allearned}</div>` : r.list.length ? shown.map((x) =>
             `<div class="tt${x.earned ? "" : " no"}">${x.icon ? `<img loading="lazy" src="${esc(r.base + x.icon)}" alt="">` : ""}<div><div class="n"><i class="gdot" style="background:${GRADE[x.grade] || "#888"}"></i>${esc(x.name || "Trophy " + x.id)}</div>` +
-            `<div class="d">${esc(x.description || "")}</div><div class="m">${[x.earned ? "✓ " + esc(date(x.earned_at)) : "", x.rate != null ? x.rate + "% " + t.ofplayers : ""].filter(Boolean).join(" · ")}</div></div></div>`).join("") :
+            `<div class="d">${esc(x.description || "")}</div><div class="m">${[x.earned ? "✓ " + esc(date(x.earned_at)) : "", num(x.rate) != null ? num(x.rate) + "% " + t.ofplayers : ""].filter(Boolean).join(" · ")}</div></div></div>`).join("") :
             `<div class="m">${t.nolist}</div>`) + `</div></td></tr>`;
           return h; }).join("") + `</table></div>`);
     }
@@ -1081,7 +1091,7 @@ class Ps5CompactCard extends Ps5Card {
       return `<div class="ga" data-e="${id}"><div class="rg"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="21" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="5"/><circle cx="26" cy="26" r="21" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - f)).toFixed(1)}"/></svg><b class="num">${v == null ? "–" : Math.round(v)}</b></div><span>${label}${unit ? " " + unit : ""}</span></div>`;
     };
     const fps = num((this._st("sensor." + this._e("fps")) || {}).state) || 0;
-    return `<ha-card>${bg ? `<div class="art${running ? "" : " icon"}" style="background-image:url('${esc(bg)}')"></div>` : ""}<div class="in c"><div class="l" data-e="${running ? "sensor." + this._e("game") : last ? last.entity_id : ""}"><div class="head">${PAD}${running ? t.now : t.last}</div><div class="title" title="${esc(name)}">${esc(name)}</div>` +
+    return `<ha-card>${bg ? `<div class="art${running ? "" : " icon"}" style="background-image:url('${cssUrl(bg)}')"></div>` : ""}<div class="in c"><div class="l" data-e="${running ? "sensor." + this._e("game") : last ? last.entity_id : ""}"><div class="head">${PAD}${running ? t.now : t.last}</div><div class="title" title="${esc(name)}">${esc(name)}</div>` +
       `<span class="badge${running ? " on" : ""}"><i></i>${running ? t.ingame : on ? t.idle : t.off}</span></div><div class="gs">` +
       gauge("fps", "FPS", "", fps > 60 ? 120 : 60, "#38e1ff") + gauge("gpu_power", "GPU", "W", 200, "#fbbf24") +
       gauge("cpu_load", "CPU", "%", 100, "#34d399") + gauge("power", t.tile.power, "W", 250, "#f472b6") + `</div></div>${this._below(t, on)}</ha-card>`;

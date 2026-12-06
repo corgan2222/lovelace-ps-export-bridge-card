@@ -68,4 +68,18 @@ assert.equal(ctx.span(1096 * 60, "de"), "6W 3T");
 assert.equal(ctx.span(90.6 * 60, "en"), "3d 18h");
 assert.equal(ctx.span(5.2 * 60, "en"), "5h 12m");
 assert.equal(ctx.span(null, "en"), "–");
+// Attributes are text from outside: a figure that reaches markup is a number, never the text it came as.
+const n0 = vm.runInNewContext("n0", ctx);
+assert.equal(n0("<img onerror=x>"), 0);
+assert.equal(n0("13.2%"), 13.2);
+const hostile = gameRow({ trophies: 3, platinum: "<b>", gold: 1, earned_gold: "<i>", account_sessions: "<u>", played_hours: "<s>" });
+assert.deepEqual(JSON.parse(JSON.stringify(hostile.grades.gold)), [0, 1]);
+assert.equal(hostile.sessions, 0);
+assert.equal(hostile.played, 0);
+// A picture address cannot end url('…') or the style attribute.
+assert.equal(ctx.cssUrl("a'b\"c(d) e\\f&g"), "a%27b%22c%28d%29%20e%5Cf&amp;g");
+// A play time that is no number reads as a dash, not "NaNm".
+assert.equal(dur("abc" * 60), "–");
+assert.equal(dur("abc"), "–");
+assert.equal(ctx.span("abc", "en"), "–");
 console.log("ps5-cards: all checks passed");
