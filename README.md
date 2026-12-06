@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./docs/logo.png" width="120" alt="PS Export Bridge cards" />
+  <img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/logo.png" width="120" alt="PS Export Bridge cards" />
 </p>
 <h1 align="center">PS Export Bridge cards</h1>
 
@@ -14,7 +14,7 @@ For the entities of <a href="https://github.com/corgan2222/ps-export-bridge">PS 
 </p>
 
 <p align="center">
-  <img src="./docs/screenshots/dashboard-top.png" width="900" alt="The dashboard card with a running game" />
+  <img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/dashboard-top.png" width="900" alt="The dashboard card with a running game" />
 </p>
 
 ## 🃏 The cards
@@ -26,14 +26,14 @@ Thirteen cards, from one row to a whole page. Each takes the running game's art 
 `custom:ps-export-bridge-compact-card`: the running game in one row with four gauges: frame rate, GPU power, CPU load and
 total power.
 
-<p align="center"><img src="./docs/screenshots/compact-hogwarts-legacy.png" width="640" alt="Compact card" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/compact-hogwarts-legacy.png" width="640" alt="Compact card" /></p>
 
 ### Compact plus
 
 `custom:ps-export-bridge-compact-plus-card`: the compact row, and below it the temperatures and the drives as slim bars. Either
 block can be turned off.
 
-<p align="center"><img src="./docs/screenshots/compact-plus-saros.png" width="640" alt="Compact plus card" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/compact-plus-saros.png" width="640" alt="Compact plus card" /></p>
 
 ### Now playing
 
@@ -42,12 +42,12 @@ rate with its curve. Every part can be turned off. While no game runs it shows t
 
 <table>
   <tr>
-    <td><img src="./docs/screenshots/card-now-playing.png" alt="Now playing, Grand Theft Auto VI" /></td>
-    <td><img src="./docs/screenshots/now-playing-god-of-war-ragnarok.png" alt="Now playing, God of War Ragnarök" /></td>
+    <td><img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/card-now-playing.png" alt="Now playing, Grand Theft Auto VI" /></td>
+    <td><img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/now-playing-god-of-war-ragnarok.png" alt="Now playing, God of War Ragnarök" /></td>
   </tr>
   <tr>
-    <td><img src="./docs/screenshots/now-playing-hogwarts-legacy.png" alt="Now playing, Hogwarts Legacy" /></td>
-    <td><img src="./docs/screenshots/now-playing-saros.png" alt="Now playing, Saros" /></td>
+    <td><img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/now-playing-hogwarts-legacy.png" alt="Now playing, Hogwarts Legacy" /></td>
+    <td><img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/now-playing-saros.png" alt="Now playing, Saros" /></td>
   </tr>
 </table>
 
@@ -56,7 +56,7 @@ rate with its curve. Every part can be turned off. While no game runs it shows t
 `custom:ps-export-bridge-header-card`: the console with model, firmware, uptime and address, and the PlayStation Network account
 with level and trophies.
 
-<p align="center"><img src="./docs/screenshots/card-header.png" width="800" alt="Header card" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/card-header.png" width="800" alt="Header card" /></p>
 
 ### Live, temperatures, storage
 
@@ -66,9 +66,9 @@ on in PS Export Bridge.
 
 <table>
   <tr>
-    <td><img src="./docs/screenshots/card-live.png" alt="Live card" /></td>
-    <td><img src="./docs/screenshots/card-temperatures.png" alt="Temperatures card" /></td>
-    <td><img src="./docs/screenshots/card-storage.png" alt="Storage card" /></td>
+    <td><img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/card-live.png" alt="Live card" /></td>
+    <td><img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/card-temperatures.png" alt="Temperatures card" /></td>
+    <td><img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/card-storage.png" alt="Storage card" /></td>
   </tr>
   <tr>
     <td align="center">Live</td>
@@ -83,15 +83,15 @@ on in PS Export Bridge.
 grade, the latest trophy, play time, sessions and when it was last played. Filters for the platform and the
 progress sit on top; a click on a column sorts.
 
-<p align="center"><img src="./docs/screenshots/card-play-time.png" width="900" alt="Games table" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/card-play-time.png" width="900" alt="Games table" /></p>
 
 A click on a game opens its trophies, with the date each was earned and how many players have it.
 
-<p align="center"><img src="./docs/screenshots/card-trophy-list.png" width="900" alt="The trophies of a game" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/card-trophy-list.png" width="900" alt="The trophies of a game" /></p>
 
 <details>
 <summary><b>📱 The same table on a narrow screen</b></summary>
-<p align="center"><img src="./docs/screenshots/card-play-time-narrow.png" width="420" alt="Games table, narrow" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/card-play-time-narrow.png" width="420" alt="Games table, narrow" /></p>
 </details>
 
 ### Games
@@ -99,13 +99,13 @@ A click on a game opens its trophies, with the date each was earned and how many
 `custom:ps-export-bridge-games-card`: a short list of games with play time and trophy progress, sorted by last played, progress
 or play time.
 
-<p align="center"><img src="./docs/screenshots/card-games.png" width="480" alt="Games card" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/card-games.png" width="480" alt="Games card" /></p>
 
 ### Trophy history
 
 `custom:ps-export-bridge-trophy-history-card`: the latest trophies with their icons, also while the console is off.
 
-<p align="center"><img src="./docs/screenshots/card-trophy-history.png" width="480" alt="Trophy history card" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/card-trophy-history.png" width="480" alt="Trophy history card" /></p>
 
 ### Dashboard
 
@@ -113,7 +113,7 @@ or play time.
 
 <details>
 <summary><b>📜 The whole dashboard card</b></summary>
-<p align="center"><img src="./docs/screenshots/dashboard.png" width="900" alt="The dashboard card" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/dashboard.png" width="900" alt="The dashboard card" /></p>
 </details>
 
 ## 📥 Installing
@@ -133,8 +133,8 @@ Every card has a visual editor, so none of this has to be typed. The same option
 
 <table>
   <tr>
-    <td><img src="./docs/screenshots/editor-compact-plus.jpg" alt="The editor of the compact plus card" /></td>
-    <td><img src="./docs/screenshots/editor-dashboard.jpg" alt="The editor of the dashboard card" /></td>
+    <td><img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/editor-compact-plus.jpg" alt="The editor of the compact plus card" /></td>
+    <td><img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/editor-dashboard.jpg" alt="The editor of the dashboard card" /></td>
   </tr>
   <tr>
     <td align="center">Compact plus: the device, what happens while the console is off, the blocks</td>
@@ -208,4 +208,4 @@ console's address never shows. A third argument `variety` draws the cards with o
 
 ## 📄 Licence
 
-GPL-3.0-or-later. See [LICENSE](LICENSE).
+GPL-3.0-or-later. See [LICENSE](https://github.com/corgan2222/lovelace-ps-export-bridge-card/blob/main/LICENSE).
