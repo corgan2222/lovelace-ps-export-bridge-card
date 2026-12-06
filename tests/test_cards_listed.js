@@ -1,10 +1,10 @@
-// The cards' one rule for lists (listed() in homeassistant/ps5-cards.js): only the ticked ones, or all but them.
+// The cards' one rule for lists (listed() in ps5-cards.js): only the ticked ones, or all but them.
 //   node tests/test_cards_listed.js
 const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
 
-const src = fs.readFileSync(path.join(__dirname, "..", "homeassistant", "ps5-cards.js"), "utf8");
+const src = fs.readFileSync(path.join(__dirname, "..", "ps5-cards.js"), "utf8");
 const body = src.match(/function listed\(cfg, list, value, empty\) \{[\s\S]*?\n\}/)[0];
 const listed = new Function(`${body}; return listed;`)();
 

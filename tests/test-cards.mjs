@@ -1,9 +1,9 @@
-// Checks the time formatting of ps5-cards.js without a browser: node homeassistant/test-cards.mjs
+// Checks the time formatting of ps5-cards.js without a browser: node tests/test-cards.mjs
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import assert from "node:assert/strict";
 
-const src = readFileSync(new URL("./ps5-cards.js", import.meta.url), "utf8");
+const src = readFileSync(new URL("../ps5-cards.js", import.meta.url), "utf8");
 const ctx = { window: {}, console: { info() {} }, HTMLElement: class {}, Event: class {},
   customElements: { get() {}, define() {} } };
 vm.runInNewContext(src, ctx);
