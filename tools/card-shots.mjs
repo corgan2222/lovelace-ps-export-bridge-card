@@ -45,7 +45,9 @@ put(`sensor.${P}_last_trophy`, lt.trophy || "unknown", lt);
 put(`image.${P}_trophy_icon`, now, Object.assign({}, lt, { entity_picture: `${base}/api/last-trophy/icon` }));
 (extras.history || []).forEach((h, i) => put(`image.${P}_trophy_history_${i + 1}`, now, Object.assign({}, h,
   { entity_picture: h.trophy_set && h.trophy_id != null ? `${base}/api/trophy-icon/${h.trophy_set}/${h.trophy_id}` : undefined })));
-if (account.ok) put(`sensor.${P}_psn_account`, account.level, account);
+// The account of the console this ran against is not shown: another online ID, no avatar.
+const shown = Object.fromEntries(Object.entries(account).filter(([k]) => !/avatar/i.test(k)));
+if (account.ok) put(`sensor.${P}_psn_account`, account.level, Object.assign(shown, { online_id: "player1" }));
 const device = { name: "PS5", model: (state.console || {}).model, sw_version: (state.console || {}).firmware };
 
 // ---- the page ----
@@ -100,17 +102,37 @@ const chrome = spawn(process.env.CHROME || "C:/Program Files/Google/Chrome/Appli
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 let ws, id = 0;
 const pending = new Map();
-const send = (method, params = {}) => { const n = ++id; ws.send(JSON.stringify({ id: n, method, params })); return new Promise((resolve, reject) => pending.set(n, { resolve, reject })); };
+// A call that gets no answer in 30 s fails, and so does every call still open when the socket closes.
+const send = (method, params = {}) => new Promise((resolve, reject) => {
+  const n = ++id, timer = setTimeout(() => { pending.delete(n); reject(new Error(method + ": no answer in 30 s")); }, 30000);
+  pending.set(n, { resolve: (v) => { clearTimeout(timer); resolve(v); }, reject: (e) => { clearTimeout(timer); reject(e); } });
+  ws.send(JSON.stringify({ id: n, method, params }));
+});
+const failPending = (why) => { for (const [n, p] of pending) { pending.delete(n); p.reject(new Error(why)); } };
+// Chrome and its temporary profile go with this process, also on Ctrl+C. The port is fixed, so a Chrome left
+// behind would answer a later run.
+const cleanup = () => {
+  try { ws && ws.close(); } catch {}
+  try { chrome.kill(); } catch {}
+  for (const dir of [profile, work]) try { rmSync(dir, { recursive: true, force: true }); } catch {}
+};
+process.on("exit", cleanup);
+process.on("SIGINT", () => process.exit(130));
+process.on("SIGTERM", () => process.exit(143));
 const evaluate = async (expr) => { const out = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }); return out.result && out.result.value; };
 
 try {
   let target;
   for (let i = 0; i < 50 && !target; i++) {
     await sleep(200);
+    // A Chrome that exited (the port is taken by an older one) must not be mistaken for the one that answers.
+    if (chrome.exitCode != null) throw new Error("Chrome exited with code " + chrome.exitCode + ": is another Chrome using port " + PORT + "?");
     try { target = (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).find((t) => t.type === "page"); } catch {}
   }
+  if (!target) throw new Error("Chrome did not open a page in 10 s");
   ws = new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((done) => (ws.onopen = done));
+  await new Promise((done, fail) => { ws.onopen = done; ws.onerror = () => fail(new Error("cannot open the DevTools socket")); });
+  ws.onclose = () => failPending("the DevTools socket closed");
   ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { m.error ? pending.get(m.id).reject(new Error(m.error.message)) : pending.get(m.id).resolve(m.result); pending.delete(m.id); } };
   await send("Page.enable");
   await send("Runtime.enable");
@@ -165,8 +187,7 @@ try {
     console.log("saved", name, Math.round(size.w), "x", Math.round(Math.min(size.h, maxHeight)));
   }
 } finally {
-  try { ws && ws.close(); } catch {}
-  chrome.kill();
-  await sleep(500);
+  cleanup();
+  await sleep(500); // Chrome still holds its profile for a moment
   for (const dir of [profile, work]) try { rmSync(dir, { recursive: true, force: true }); } catch {}
 }
