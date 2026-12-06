@@ -78,6 +78,20 @@ assert.equal(hostile.sessions, 0);
 assert.equal(hostile.played, 0);
 // A picture address cannot end url('…') or the style attribute.
 assert.equal(ctx.cssUrl("a'b\"c(d) e\\f&g"), "a%27b%22c%28d%29%20e%5Cf&amp;g");
+// The platforms wish: a game for several consoles counts for each; "PSPC" is no console.
+const card = (config) => { const c = new (vm.runInNewContext("Ps5GamesCard", ctx))(); c.setConfig(config); return c; };
+const game = (platform, title_id) => ({ attributes: { platform, title_id } });
+const only = card({ platforms: ["PS5"] }), except = card({ platforms: ["PS5"], platforms_mode: "except" }), except4 = card({ platforms: ["PS4"], platforms_mode: "except" });
+assert.ok(card({})._onPlatform(game("PS4")), "no wish: everything passes");
+assert.equal(only._onPlatform(game("PS5,PSPC")), true);
+assert.equal(only._onPlatform(game("PS4,PS5")), true);
+assert.equal(only._onPlatform(game("PS4")), false);
+assert.equal(only._onPlatform(game("", "PPSA01111")), true);
+assert.equal(only._onPlatform(game("")), false);
+assert.equal(except._onPlatform(game("PS5,PSPC")), false);
+assert.equal(except._onPlatform(game("PS4")), true);
+assert.equal(except4._onPlatform(game("PS5,PS4")), false);
+assert.equal(except4._onPlatform(game("PS5,PSPC")), true);
 // A play time that is no number reads as a dash, not "NaNm".
 assert.equal(dur("abc" * 60), "–");
 assert.equal(dur("abc"), "–");

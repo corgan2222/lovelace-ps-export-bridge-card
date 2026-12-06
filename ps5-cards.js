@@ -100,6 +100,12 @@ const CUP = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentCol
 const CLOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
 const CAL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>`;
 
+/* The consoles a game is for, from its `platform` attribute (ps5-ha 0.30.0), else from the title ID. "PSPC" (the PC
+   version of a PS5 game) is no console and never shows. */
+function platsOf(a) {
+  const id = a.title_id || "";
+  return String(a.platform || (id.startsWith("PPSA") ? "PS5" : id.startsWith("CUSA") ? "PS4" : "")).split(",").map((x) => x.trim()).filter((x) => x && x !== "PSPC");
+}
 /* What a row of the games table shows beyond the plain attributes. A game of the console carries its grades
    and latest trophy itself; one that only the account has carries the list of its trophies (trophy_list, from
    ps5-ha 0.40), and both come out of that list. Play time is the longer of the console's and the account's. */
@@ -120,9 +126,7 @@ function gameRow(a) {
     list.forEach((x) => { if (x.earned && x.earned_at && (!newest || Date.parse(x.earned_at) > Date.parse(newest.earned_at))) newest = x; });
     if (newest) lastTrophy = { name: newest.name, at: newest.earned_at, grade: newest.grade, icon: icon(newest), own: false };
   }
-  /* The consoles a game is for; "PSPC" (the PC version of a PS5 game) is no console and never shows. */
-  const id = a.title_id || "";
-  const plats = String(a.platform || (id.startsWith("PPSA") ? "PS5" : id.startsWith("CUSA") ? "PS4" : "")).split(",").map((x) => x.trim()).filter((x) => x && x !== "PSPC");
+  const plats = platsOf(a);
   return { grades, lastTrophy, list, base, last: lastTrophy && lastTrophy.at ? Date.parse(lastTrophy.at) || 0 : 0,
     played: Math.max(n0(a.played_hours), n0(a.account_played_hours)), sessions: n0(a.account_sessions) || n0(a.sessions),
     lastp: Date.parse(a.last_played || a.account_last_played || 0) || 0,
@@ -168,13 +172,14 @@ class Ps5Card extends HTMLElement {
     const p = "image." + this._e("game_");
     return Object.keys(this._hass.states).filter((id) => id.startsWith(p) && id !== p + "art");
   }
-  /* A game entity passes the card's `platforms` wish (["PS5"], ["PS4"]); every game passes without one. The
-     platform comes from ps5-ha 0.30.0 as an attribute, else from the title ID; a game with neither is left out
-     once a wish is set. */
+  /* A game entity passes the card's `platforms` wish (["PS5"], ["PS4"]); every game passes without one. A game
+     for several consoles counts for each of them, as under the platform filters of the games table: "only" lets
+     it pass when one of its platforms is ticked, "except" turns it away when one is. A game with no platform is
+     left out once an "only" wish is set. */
   _onPlatform(s) {
-    if (!(this._config.platforms || []).length) return true;
-    const a = s.attributes, id = a.title_id || "";
-    return String(a.platform || (id.startsWith("PPSA") ? "PS5" : id.startsWith("CUSA") ? "PS4" : "")).split(",").some((x) => listed(this._config, "platforms", x.trim()));
+    const c = this._config, p = platsOf(s.attributes);
+    if (!(c.platforms || []).length) return true;
+    return c.platforms_mode === "except" ? p.every((x) => listed(c, "platforms", x)) : p.some((x) => listed(c, "platforms", x));
   }
   _after() {}
   _moreInfo(entityId) {
