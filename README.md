@@ -131,6 +131,17 @@ or play time.
 
 Every card has a visual editor, so none of this has to be typed. The same options in YAML:
 
+<table>
+  <tr>
+    <td><img src="./docs/screenshots/editor-compact-plus.jpg" alt="The editor of the compact plus card" /></td>
+    <td><img src="./docs/screenshots/editor-dashboard.jpg" alt="The editor of the dashboard card" /></td>
+  </tr>
+  <tr>
+    <td align="center">Compact plus: the device, what happens while the console is off, the blocks</td>
+    <td align="center">Dashboard: the account, the boxes, columns, games and platforms</td>
+  </tr>
+</table>
+
 | Option | Values | What it does | Cards |
 |---|---|---|---|
 | `device` | a device | The PS5. Offers the ps5-ha device from MQTT and from ha_ps5. | all |
