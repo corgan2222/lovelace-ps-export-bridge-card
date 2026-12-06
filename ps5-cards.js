@@ -61,18 +61,27 @@ function span(min, l) {
   return w ? w + (de ? "W " : "w ") + (d % 7) + (de ? "T" : "d") : d ? d + (de ? "T " : "d ") + (h % 24) + "h" : dur(min);
 }
 /* An ISO time (UTC) as "12 min ago" or "vor 12 Min.". */
-function ago(iso, t, l) {
+function ago(iso, t, l, now) {
   /* The console's clock may run a little ahead of the browser's: up to ten minutes count as now. */
-  let s = (Date.now() - new Date(iso).getTime()) / 1000;
+  now = now == null ? Date.now() : now;
+  let s = (now - new Date(iso).getTime()) / 1000;
   if (!iso || !(s > -600)) return "";
   s = Math.max(0, s);
+  /* Days are calendar days (in the time zone the profile asks for), so "yesterday" is the day before today. */
+  const days = calDay(now) - calDay(new Date(iso).getTime());
   let v;
-  if (s < 3600) v = Math.max(1, Math.round(s / 60)) + " " + t.min;
-  else if (s < 86400) v = Math.round(s / 3600) + " " + t.h;
-  else if (s < 172800) return t.yesterday;
-  else if (s < 30 * 86400) v = Math.round(s / 86400) + " " + t.days;
+  if (s < 3600) v = Math.min(59, Math.max(1, Math.round(s / 60))) + " " + t.min;
+  else if (days <= 0) v = Math.min(23, Math.round(s / 3600)) + " " + t.h;
+  else if (days === 1) return t.yesterday;
+  else if (s < 30 * 86400) v = days + " " + t.days;
   else return fmtDate(iso);
   return l === "de" ? "vor " + v : v;
+}
+/* The calendar day of a moment as a day count, in the server's time zone when the profile says so. */
+function calDay(ms) {
+  const lc = LOCALE || {}, tz = lc.time_zone === "server" && lc.server_tz ? lc.server_tz : undefined;
+  const p = dateFormatter("en-CA", tz).formatToParts(new Date(ms)), v = (k) => +p.find((x) => x.type === k).value;
+  return Math.round(Date.UTC(v("year"), v("month") - 1, v("day")) / 86400000);
 }
 const ok = (st) => st && st.state !== "unavailable" && st.state !== "unknown";
 

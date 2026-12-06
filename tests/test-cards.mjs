@@ -8,24 +8,37 @@ const ctx = { window: {}, console: { info() {} }, HTMLElement: class {}, Event: 
   customElements: { get() {}, define() {} } };
 vm.runInNewContext(src, ctx);
 const { dur, ago, TEXT } = { dur: ctx.dur, ago: ctx.ago, TEXT: vm.runInNewContext("TEXT", ctx) };
-const before = (s) => new Date(Date.now() - s * 1000).toISOString();
+// Time is pinned: noon UTC on 6 Dec 2026, with the server time zone UTC, so no run depends on the machine's clock or zone.
+const NOW = Date.UTC(2026, 11, 6, 12, 0, 0);
+const before = (s) => new Date(NOW - s * 1000).toISOString();
+ctx.setLocale({ locale: { language: "en", date_format: "language", time_zone: "server" }, config: { time_zone: "UTC" } });
 const en = TEXT.en, de = TEXT.de;
 
 assert.equal(dur(43), "43m");
 assert.equal(dur(214.8), "3h 35m");
 assert.equal(dur(null), "–");
-assert.equal(ago(before(90), en, "en"), "2 min ago");
-assert.equal(ago(before(90), de, "de"), "vor 2 Min.");
-assert.equal(ago(before(5 * 3600), en, "en"), "5 h ago");
-assert.equal(ago(before(30 * 3600), en, "en"), "yesterday");
-assert.equal(ago(before(3 * 86400), de, "de"), "vor 3 Tagen");
+assert.equal(ago(before(90), en, "en", NOW), "2 min ago");
+assert.equal(ago(before(90), de, "de", NOW), "vor 2 Min.");
+assert.equal(ago(before(5 * 3600), en, "en", NOW), "5 h ago");
+assert.equal(ago(before(3 * 86400), de, "de", NOW), "vor 3 Tagen");
+// Just under an hour or a day never rounds up to "60 min" or "24 h".
+assert.equal(ago(before(3590), en, "en", NOW), "59 min ago");
+assert.equal(ago(before(3600), en, "en", NOW), "1 h ago");
+assert.equal(ago(new Date(Date.UTC(2026, 11, 6, 0, 10)).toISOString(), en, "en", Date.UTC(2026, 11, 6, 23, 59)), "23 h ago");
+// "yesterday" is the calendar day before today, not 24 to 48 hours back.
+assert.equal(ago(new Date(Date.UTC(2026, 11, 5, 23, 0)).toISOString(), en, "en", NOW), "yesterday", "13 h ago, but yesterday");
+assert.equal(ago(new Date(Date.UTC(2026, 11, 5, 0, 0)).toISOString(), en, "en", NOW), "yesterday", "36 h ago");
+assert.equal(ago(new Date(Date.UTC(2026, 11, 4, 23, 0)).toISOString(), en, "en", NOW), "2 days ago", "37 h ago is the day before yesterday");
+assert.equal(ago(before(30 * 3600), en, "en", NOW), "yesterday");
+assert.equal(ago(new Date(Date.UTC(2026, 11, 6, 0, 5)).toISOString(), en, "en", Date.UTC(2026, 11, 6, 0, 30)), "25 min ago");
 // The console's clock runs ahead: a few seconds in the future still reads as now.
-assert.equal(ago(before(-35), en, "en"), "1 min ago");
-assert.equal(ago(before(-3600), en, "en"), "");
+assert.equal(ago(before(-35), en, "en", NOW), "1 min ago");
+assert.equal(ago(before(-3600), en, "en", NOW), "");
 // From 30 days on a date, not "368 days ago".
-assert.match(ago(before(368 * 86400), en, "en"), /\d/);
-assert.ok(!ago(before(368 * 86400), en, "en").includes("ago"));
-assert.equal(ago(undefined, en, "en"), "");
+assert.match(ago(before(368 * 86400), en, "en", NOW), /\d/);
+assert.ok(!ago(before(368 * 86400), en, "en", NOW).includes("ago"));
+assert.equal(ago(undefined, en, "en", NOW), "");
+assert.equal(ago("garbage", en, "en", NOW), "");
 // Dates in the order chosen in the Home Assistant profile, in the server's time zone when that is set.
 const day = "2026-12-06T23:30:00Z", hass = (date_format, time_zone) => ({ locale: { language: "en", date_format, time_zone }, config: { time_zone: "Europe/Berlin" } });
 ctx.setLocale(hass("DMY", "server"));
@@ -35,6 +48,7 @@ assert.equal(ctx.fmtDate(day), "2026/12/7");
 ctx.setLocale(hass("language", "server"));
 assert.equal(ctx.fmtDate(day), "12/7/2026");
 assert.equal(ctx.fmtDate(""), "");
+assert.equal(ctx.fmtDate("garbage"), "", "an invalid date is blank, not a RangeError");
 // A game only the account has: grades and the latest trophy come from its list of trophies.
 const gameRow = ctx.gameRow;
 const fromAccount = gameRow({ name: "Old Road", platform: "PS4", trophies: 3, earned: 2, platinum: 0, gold: 0, silver: 0, bronze: 0, account_played_hours: 8.5, account_sessions: 4,
