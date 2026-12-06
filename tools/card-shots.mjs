@@ -53,7 +53,7 @@ const work = join(tmpdir(), "ps5-card-shots-" + process.pid);
 mkdirSync(work, { recursive: true });
 mkdirSync(outDir, { recursive: true });
 copyFileSync(join(root, "ps5-cards.js"), join(work, "ps5-cards.js"));
-writeFileSync(join(work, "fixture.js"), `window.FIXTURE = ${JSON.stringify({ states, device })};`);
+writeFileSync(join(work, "fixture.js"), `window.FIXTURE = ${JSON.stringify({ states, device, base })};`);
 writeFileSync(join(work, "index.html"), `<!DOCTYPE html><meta charset="utf-8"><title>cards</title>
 <style>html,body{margin:0;background:#070a14}#stage{padding:24px;display:inline-block}</style>
 <div id="stage"></div>
@@ -65,15 +65,27 @@ const F = window.FIXTURE;
 const walk = (v) => { const out = []; let x = v; for (let i = 0; i < 120; i++) { x += (Math.random() - 0.5) * Math.max(1, Math.abs(v) * 0.04); out.push({ s: String(Math.max(0, x)) }); } out.push({ s: String(v) }); return out; };
 const hass = { states: F.states, entities: {}, devices: { ps5: F.device }, locale: { language: "en" }, language: "en", config: { time_zone: "Europe/Berlin" },
   callWS: async (m) => { const out = {}; if (m.type === "history/history_during_period") for (const id of m.entity_ids) { const v = parseFloat((F.states[id] || {}).state); if (isFinite(v)) out[id] = walk(v); } return out; } };
+// Another game as the running one, for a card of its own: its art, its trophies, made-up play time.
+const hassFor = (titleId) => {
+  if (!titleId) return hass;
+  const g = F.states["image.ps5_game_" + titleId.toLowerCase()];
+  if (!g) return hass;
+  const a = g.attributes, st = Object.assign({}, F.states), set = (id, state, attributes) => { st[id] = Object.assign({}, st[id], { state: String(state) }, attributes ? { attributes } : {}); };
+  set("sensor.ps5_game", a.name); set("sensor.ps5_game_id", titleId); set("binary_sensor.ps5_game_running", "on");
+  set("image.ps5_game_art", F.states["image.ps5_game_art"].state, { entity_picture: F.base + "/api/game-art-mqtt/" + titleId });
+  set("sensor.ps5_play_run", 47); set("sensor.ps5_play_today", 95); set("sensor.ps5_play_total", a.played_hours || 12.5);
+  set("sensor.ps5_trophy_progress", a.progress == null ? "unknown" : a.progress, Object.assign({}, a, { game: a.name, trophy_set: a.set, last_trophy_id: a.last_id }));
+  return Object.assign({}, hass, { states: st });
+};
 window.show = (items, columns, width) => {
   const stage = document.getElementById("stage");
   stage.innerHTML = "";
   stage.style.cssText = "padding:24px;display:grid;gap:18px;align-items:start;grid-template-columns:repeat(" + columns + "," + width + "px)";
-  for (const [tag, config, span] of items) {
+  for (const [tag, config, span, game] of items) {
     const el = document.createElement(tag);
     if (span) el.style.gridColumn = "span " + span;
     el.setConfig(Object.assign({ device: "ps5", prefix: "ps5" }, config || {}));
-    el.hass = hass;
+    el.hass = hassFor(game);
     stage.appendChild(el);
   }
 };
@@ -105,22 +117,44 @@ try {
   await send("Page.navigate", { url: pathToFileURL(join(work, "index.html")).href });
   await sleep(1500);
 
-  // name, cards [tag, config, column span], columns, column width, scale, the most pixels of height
-  const SHOTS = [
-    ["dashboard", [["ps5-dashboard-card", {}]], 1, 1500, 1, 4200],
-    ["cards", [["ps5-compact-plus-card", {}], ["ps5-now-playing-card", {}], ["ps5-live-card", {}], ["ps5-header-card", {}],
-      ["ps5-temperatures-card", {}], ["ps5-storage-card", {}], ["ps5-compact-card", {}], ["ps5-trophy-history-card", { count: 5 }]], 2, 620, 1, 2600],
-    ["compact-plus", [["ps5-compact-plus-card", {}]], 1, 620, 2, 2000],
-    ["compact", [["ps5-compact-card", {}]], 1, 620, 2, 2000],
-    ["now-playing", [["ps5-now-playing-card", {}]], 1, 620, 2, 2000],
-    ["header", [["ps5-header-card", {}]], 1, 760, 2, 2000],
-    ["games-narrow", [["ps5-play-time-card", {}]], 1, 420, 2, 1500],
-    ["games-wide", [["ps5-play-time-card", {}]], 1, 1300, 1, 1100],
-    ["trophy-history", [["ps5-trophy-history-card", { count: 6 }]], 1, 460, 2, 2000],
+  // name, cards [tag, config, column span, running game], columns, column width, scale, the most pixels of height,
+  // and optionally what to do on the page before the picture
+  const GAME = process.argv[4] || ""; // a title ID: that game runs on every card
+  const one = (tag, config) => [[tag, config || {}, 0, GAME]];
+  const openFirst = `(() => { const c = document.querySelector("#stage > *").shadowRoot; const row = c.querySelector("tr[data-g]"); row && row.click(); return true; })()`;
+  const SHOTS = process.argv[4] === "candidates" ? [
+    ["candidates", ["PPSA38500", "PPSA01603", "PPSA08330", "PPSA12544", "PPSA06465", "PPSA01474", "PPSA08560", "PPSA28180", "PPSA07631", "PPSA01325", "PPSA02177", "PPSA23566"]
+      .map((id) => ["ps5-now-playing-card", {}, 0, id]), 3, 560, 1, 4000],
+  ] : process.argv[4] === "variety" ? [
+    // The same cards with other games running, to show how the art carries a card.
+    ["now-playing-hogwarts-legacy", [["ps5-now-playing-card", {}, 0, "PPSA01603"]], 1, 620, 2, 2000],
+    ["now-playing-god-of-war-ragnarok", [["ps5-now-playing-card", {}, 0, "PPSA08330"]], 1, 620, 2, 2000],
+    ["now-playing-silksong", [["ps5-now-playing-card", {}, 0, "PPSA12544"]], 1, 620, 2, 2000],
+    ["now-playing-saros", [["ps5-now-playing-card", {}, 0, "PPSA07631"]], 1, 620, 2, 2000],
+    ["compact-hogwarts-legacy", [["ps5-compact-card", {}, 0, "PPSA01603"]], 1, 620, 2, 2000],
+    ["compact-plus-saros", [["ps5-compact-plus-card", {}, 0, "PPSA07631"]], 1, 620, 2, 2000],
+    ["compact-plus-silksong", [["ps5-compact-plus-card", {}, 0, "PPSA12544"]], 1, 620, 2, 2000],
+    ["dashboard-top-hogwarts-legacy", [["ps5-dashboard-card", {}, 0, "PPSA01603"]], 1, 1500, 1, 800],
+  ] : [
+    ["dashboard", one("ps5-dashboard-card"), 1, 1500, 1, 4200],
+    ["dashboard-top", one("ps5-dashboard-card"), 1, 1500, 1, 800],
+    ["card-compact", one("ps5-compact-card"), 1, 620, 2, 2000],
+    ["card-compact-plus", one("ps5-compact-plus-card"), 1, 620, 2, 2000],
+    ["card-now-playing", one("ps5-now-playing-card"), 1, 620, 2, 2000],
+    ["card-header", one("ps5-header-card"), 1, 760, 2, 2000],
+    ["card-live", one("ps5-live-card"), 1, 620, 2, 2000],
+    ["card-temperatures", one("ps5-temperatures-card"), 1, 620, 2, 2000],
+    ["card-storage", one("ps5-storage-card"), 1, 620, 2, 2000],
+    ["card-trophy-history", one("ps5-trophy-history-card", { count: 5 }), 1, 480, 2, 2000],
+    ["card-games", one("ps5-games-card", { count: 6 }), 1, 480, 2, 2000],
+    ["card-play-time", one("ps5-play-time-card"), 1, 1300, 1, 620],
+    ["card-play-time-narrow", one("ps5-play-time-card"), 1, 420, 2, 1250],
+    ["card-trophy-list", one("ps5-play-time-card"), 1, 1300, 1, 900, openFirst],
   ];
-  for (const [name, items, columns, width, scale, maxHeight] of SHOTS) {
+  for (const [name, items, columns, width, scale, maxHeight, before] of SHOTS) {
     await send("Emulation.setDeviceMetricsOverride", { width: columns * width + (columns - 1) * 18 + 48, height: 1000, deviceScaleFactor: scale, mobile: false });
     await evaluate(`show(${JSON.stringify(items)}, ${columns}, ${width}); true`);
+    if (before) { await sleep(1500); await evaluate(before); }
     // Pictures further down load lazily and would be missing in a picture of the whole card.
     await evaluate(`(() => { const all = (n) => { n.querySelectorAll("img").forEach((i) => { i.loading = "eager"; }); n.querySelectorAll("*").forEach((e) => e.shadowRoot && all(e.shadowRoot)); }; all(document); return true; })()`);
     await sleep(7000); // pictures and curves
