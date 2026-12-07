@@ -11,6 +11,7 @@ The project is now called PS Export Bridge.
 - The device picker offers the devices of the `ps_export_bridge` integration (was `ha_ps5`). The MQTT filter is
   unchanged, and so is the default prefix `ps5`.
 - Repository: `corgan2222/lovelace-ps-export-bridge-card`.
+- Development: ESLint, a CI workflow (lint, tests, HACS validation, actionlint), a release drafter and Dependabot.
 
 ## 0.9.3
 
