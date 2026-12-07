@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.1
+
+Texts say PS5 instead of console.
+
 ## 0.10.0
 
 The project is now called PS Export Bridge.
