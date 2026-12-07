@@ -19,6 +19,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      - name: Texts say PS5, not console
+        run: python3 .github/scripts/check_wording.py .
 
   hacs:
     runs-on: ubuntu-latest
