@@ -513,7 +513,7 @@ function thin(a) {
   return step > 1 ? a.filter((_, i) => i % step === 0 || i === a.length - 1) : a;
 }
 /* Numeric history of some entities over the last minutes, from the recorder. */
-async function history(hass, ids, minutes, end) {
+async function recorderHistory(hass, ids, minutes, end) {
   const out = {};
   try {
     /* end: the curves of the minutes before that moment, for a console that is off. */
@@ -949,8 +949,8 @@ class Ps5DashboardCard extends Ps5Card {
     this._hAt = Date.now();
     const id = (k) => "sensor." + this._e(k);
     const [a, b] = await Promise.all([
-      this._has("live") ? history(this._hass, TILES.map((x) => id(x[0])), 60, this._keep && this._offAt) : {},
-      this._has("temps") ? history(this._hass, TEMPS.map((x) => id(x[0])), 180, this._keep && this._offAt) : {}]);
+      this._has("live") ? recorderHistory(this._hass, TILES.map((x) => id(x[0])), 60, this._keep && this._offAt) : {},
+      this._has("temps") ? recorderHistory(this._hass, TEMPS.map((x) => id(x[0])), 180, this._keep && this._offAt) : {}]);
     this._h = Object.assign({}, a, b);
     this._fill();
   }
