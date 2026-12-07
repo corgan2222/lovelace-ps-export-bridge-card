@@ -190,6 +190,8 @@ cards only, and the single cards. Paste it into a dashboard's raw configuration 
 
 ## 🧰 For developers
 
+`npm install && npm run lint && npm test` runs ESLint and the tests, as the CI does.
+
 ```sh
 node tests/test-cards.mjs          # formatting, the only/except rule of the lists, the texts in both languages, the version; no browser
 node tools/card-shots.mjs http://<console-ip>:9161 docs/screenshots   # these screenshots, without Home Assistant
