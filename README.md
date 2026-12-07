@@ -53,7 +53,7 @@ rate with its curve. Every part can be turned off. While no game runs it shows t
 
 ### Header
 
-`custom:ps-export-bridge-header-card`: the console with model, firmware, uptime and address, and the PlayStation Network account
+`custom:ps-export-bridge-header-card`: the PS5 with model, firmware, uptime and address, and the PlayStation Network account
 with level and trophies.
 
 <p align="center"><img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/card-header.png?v=0.10.0-20261207" width="800" alt="Header card" /></p>
@@ -103,7 +103,7 @@ or play time.
 
 ### Trophy history
 
-`custom:ps-export-bridge-trophy-history-card`: the latest trophies with their icons, also while the console is off.
+`custom:ps-export-bridge-trophy-history-card`: the latest trophies with their icons, also while the PS5 is off.
 
 <p align="center"><img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/card-trophy-history.png?v=0.10.0-20261207" width="480" alt="Trophy history card" /></p>
 
@@ -123,7 +123,7 @@ or play time.
 **With MQTT only:**
 
 1. In HACS add `https://github.com/corgan2222/lovelace-ps-export-bridge-card` as a custom repository (category Dashboard) and download
-   it. Or copy `ps-export-bridge-card.js` to `config/www/` and add `/local/ps-export-bridge-card.js?v=0.10.0` under *Settings → Dashboards →
+   it. Or copy `ps-export-bridge-card.js` to `config/www/` and add `/local/ps-export-bridge-card.js?v=0.10.1` under *Settings → Dashboards →
    Resources* as a JavaScript module; raise the `v` after copying a newer file.
 2. Open a dashboard, **Add card**, search for "PS Export Bridge".
 
@@ -137,7 +137,7 @@ Every card has a visual editor, so none of this has to be typed. The same option
     <td><img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/editor-dashboard.jpg?v=0.10.0-20261207" alt="The editor of the dashboard card" /></td>
   </tr>
   <tr>
-    <td align="center">Compact plus: the device, what happens while the console is off, the blocks</td>
+    <td align="center">Compact plus: the device, what happens while the PS5 is off, the blocks</td>
     <td align="center">Dashboard: the account, the boxes, columns, games and platforms</td>
   </tr>
 </table>
@@ -146,7 +146,7 @@ Every card has a visual editor, so none of this has to be typed. The same option
 |---|---|---|---|
 | `device` | a device | The PS5. Offers the PS Export Bridge device from MQTT and from the integration. | all |
 | `prefix` | text, default `ps5` | The start of the entity IDs, used when no `device` is set. `ps_export_bridge` for the integration. | all |
-| `off` | `keep`, `hide`, `shrink` | While the console is off: show the last values, hide the card, or shrink it to one line. | `keep` and `shrink` for the dashboard and its boxes (live, temperatures, CPU, storage); compact, compact plus and now playing only offer `hide` |
+| `off` | `keep`, `hide`, `shrink` | While the PS5 is off: show the last values, hide the card, or shrink it to one line. | `keep` and `shrink` for the dashboard and its boxes (live, temperatures, CPU, storage); compact, compact plus and now playing only offer `hide` |
 | `idle` | `last`, `hide` | While no game runs: show the last game, or hide the box. | now playing, dashboard |
 | `fps_minutes` | `10`, `30`, `60`, `180` | How much time the frame rate curve covers. | now playing, dashboard |
 | `parts` | `id`, `run`, `today`, `total`, `trophies`, `latest`, `fps`, `curve` | The parts of the card. | now playing |
@@ -194,17 +194,17 @@ cards only, and the single cards. Paste it into a dashboard's raw configuration 
 
 ```sh
 node tests/test-cards.mjs          # formatting, the only/except rule of the lists, the texts in both languages, the version; no browser
-node tools/card-shots.mjs http://<console-ip>:9161 docs/screenshots   # these screenshots, without Home Assistant
+node tools/card-shots.mjs http://<ps5-ip>:9161 docs/screenshots   # these screenshots, without Home Assistant
 ```
 
 The screenshot tool makes the entities from what PS Export Bridge answers and draws the cards in headless Chrome; the
-console's address never shows. A third argument `variety` draws the cards with other games.
+PS5's address never shows. A third argument `variety` draws the cards with other games.
 
 ## 🧩 The family
 
 | Project | What it is |
 |---|---|
-| [ps-export-bridge](https://github.com/corgan2222/ps-export-bridge) | The payload on the console, with its web page |
+| [ps-export-bridge](https://github.com/corgan2222/ps-export-bridge) | The payload on the PS5, with its web page |
 | [ha-ps-export-bridge](https://github.com/corgan2222/ha-ps-export-bridge) | The Home Assistant integration; brings these cards along |
 | **lovelace-ps-export-bridge-card** (this one) | The dashboard cards |
 
