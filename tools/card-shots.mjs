@@ -112,9 +112,9 @@ const failPending = (why) => { for (const [n, p] of pending) { pending.delete(n)
 // Chrome and its temporary profile go with this process, also on Ctrl+C. The port is fixed, so a Chrome left
 // behind would answer a later run.
 const cleanup = () => {
-  try { ws && ws.close(); } catch {}
-  try { chrome.kill(); } catch {}
-  for (const dir of [profile, work]) try { rmSync(dir, { recursive: true, force: true }); } catch {}
+  try { ws && ws.close(); } catch { /* already gone */ }
+  try { chrome.kill(); } catch { /* already gone */ }
+  for (const dir of [profile, work]) try { rmSync(dir, { recursive: true, force: true }); } catch { /* already gone */ }
 };
 process.on("exit", cleanup);
 process.on("SIGINT", () => process.exit(130));
@@ -127,7 +127,7 @@ try {
     await sleep(200);
     // A Chrome that exited (the port is taken by an older one) must not be mistaken for the one that answers.
     if (chrome.exitCode != null) throw new Error("Chrome exited with code " + chrome.exitCode + ": is another Chrome using port " + PORT + "?");
-    try { target = (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).find((t) => t.type === "page"); } catch {}
+    try { target = (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).find((t) => t.type === "page"); } catch { /* not up yet: the caller retries */ }
   }
   if (!target) throw new Error("Chrome did not open a page in 10 s");
   ws = new WebSocket(target.webSocketDebuggerUrl);
@@ -189,5 +189,5 @@ try {
 } finally {
   cleanup();
   await sleep(500); // Chrome still holds its profile for a moment
-  for (const dir of [profile, work]) try { rmSync(dir, { recursive: true, force: true }); } catch {}
+  for (const dir of [profile, work]) try { rmSync(dir, { recursive: true, force: true }); } catch { /* already gone */ }
 }
