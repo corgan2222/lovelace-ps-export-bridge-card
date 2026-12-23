@@ -117,7 +117,7 @@ or play time.
 <p align="center"><img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/dashboard.png?v=0.10.0-20261207" width="900" alt="The dashboard card" /></p>
 </details>
 
-## 🖥️ GTA VI from a PC
+## 💻 GTA VI from a PC
 
 The [integration](https://github.com/corgan2222/ha-ps-export-bridge#from-a-pc) also works for a PC: the mod
 [Vice Lights](https://github.com/corgan2222/vice-lights) sends your way to 100 % and what happens in the game right now,
