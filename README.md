@@ -5,7 +5,8 @@
 
 <p align="center"><b>Dashboard cards for a PS5 in Home Assistant.</b><br>
 For the entities of <a href="https://github.com/corgan2222/ps-export-bridge">PS Export Bridge</a>, over MQTT or the
-<a href="https://github.com/corgan2222/ha-ps-export-bridge">PS Export Bridge integration</a>. One file, no build step, no other card needed.</p>
+<a href="https://github.com/corgan2222/ha-ps-export-bridge">PS Export Bridge integration</a>. One file, no build step, no other card needed.<br>
+The integration also takes <b>GTA VI from a PC</b>, without a PS5: <a href="#-gta-vi-from-a-pc">see below</a>.</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Home%20Assistant-dashboard%20cards-18bcf2?logo=homeassistant&logoColor=white" alt="Home Assistant dashboard cards" />
@@ -116,6 +117,32 @@ or play time.
 <p align="center"><img src="https://raw.githubusercontent.com/corgan2222/lovelace-ps-export-bridge-card/main/docs/screenshots/dashboard.png?v=0.10.0-20261207" width="900" alt="The dashboard card" /></p>
 </details>
 
+## 🖥️ GTA VI from a PC
+
+The [integration](https://github.com/corgan2222/ha-ps-export-bridge#from-a-pc) also works for a PC: the mod
+[Vice Lights](https://github.com/corgan2222/vice-lights) sends your way to 100 % and what happens in the game right now,
+to a device of its own, "GTA VI". The cards above are for the PS5. For GTA VI, take Home Assistant's own tile cards:
+
+<table>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/corgan2222/ha-ps-export-bridge/main/docs/screenshots/gta6-pc-live.png?v=0.10.0-20261223" width="420" alt="GTA VI right now on a dashboard: PC, Lucia, health, engine, wanted level, speed, cash" /></td>
+    <td><img src="https://raw.githubusercontent.com/corgan2222/ha-ps-export-bridge/main/docs/screenshots/gta6-pc-progress.png?v=0.10.0-20261223" width="420" alt="The 100 % checklist on a dashboard: overall, story, activities, discovery and the counters" /></td>
+  </tr>
+  <tr>
+    <td align="center">What happens right now</td>
+    <td align="center">The way to 100 %</td>
+  </tr>
+</table>
+
+```yaml
+type: tile
+entity: sensor.ps_export_bridge_gta6_overall
+name: Overall
+color: pink
+features:
+  - type: bar-gauge
+```
+
 ## 📥 Installing
 
 **With the PS Export Bridge integration: nothing to do.** It brings the cards along and loads them on every dashboard.
@@ -205,8 +232,9 @@ PS5's address never shows. A third argument `variety` draws the cards with other
 | Project | What it is |
 |---|---|
 | [ps-export-bridge](https://github.com/corgan2222/ps-export-bridge) | The payload on the PS5, with its web page |
-| [ha-ps-export-bridge](https://github.com/corgan2222/ha-ps-export-bridge) | The Home Assistant integration; brings these cards along |
-| **lovelace-ps-export-bridge-card** (this one) | The dashboard cards |
+| [ha-ps-export-bridge](https://github.com/corgan2222/ha-ps-export-bridge) | The Home Assistant integration, for a PS5 and for GTA VI on a PC; brings these cards along |
+| **lovelace-ps-export-bridge-card** (this one) | The dashboard cards for the PS5 |
+| [vice-lights](https://github.com/corgan2222/vice-lights) | The mod for GTA VI on a PC: sends the game's values, and lights up PC and room |
 
 ## 📄 Licence
 
