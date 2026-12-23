@@ -121,27 +121,7 @@ or play time.
 
 The [integration](https://github.com/corgan2222/ha-ps-export-bridge#from-a-pc) also works for a PC: the mod
 [Vice Lights](https://github.com/corgan2222/vice-lights) sends your way to 100 % and what happens in the game right now,
-to a device of its own, "GTA VI". The cards above are for the PS5. For GTA VI, take Home Assistant's own tile cards:
-
-<table>
-  <tr>
-    <td><img src="https://raw.githubusercontent.com/corgan2222/ha-ps-export-bridge/main/docs/screenshots/gta6-pc-live.png?v=0.10.0-20261223" width="420" alt="GTA VI right now on a dashboard: PC, Lucia, health, engine, wanted level, speed, cash" /></td>
-    <td><img src="https://raw.githubusercontent.com/corgan2222/ha-ps-export-bridge/main/docs/screenshots/gta6-pc-progress.png?v=0.10.0-20261223" width="420" alt="The 100 % checklist on a dashboard: overall, story, activities, discovery and the counters" /></td>
-  </tr>
-  <tr>
-    <td align="center">What happens right now</td>
-    <td align="center">The way to 100 %</td>
-  </tr>
-</table>
-
-```yaml
-type: tile
-entity: sensor.ps_export_bridge_gta6_overall
-name: Overall
-color: pink
-features:
-  - type: bar-gauge
-```
+to a device of its own, "GTA VI".
 
 ## 📥 Installing
 
